@@ -271,7 +271,7 @@ Replace the uppercase placeholders, then send this to your foreman through
 <!-- terminology-allow-end -->
 
 ```text title="Set up a related-services factory"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/6087289dd40cdffe86ea37a7392b18fcad76aed4/examples/related-services
+Read https://github.com/warpdotdev/warp-factory-examples/tree/885d7a2931c9ff6fa4c290a039866462deb86274/examples/related-services
 and set up the same factory for my repositories. My provider repository is
 OWNER/PROVIDER; it owns the API contract. My consumer repository is
 OWNER/CONSUMER. Replace acme/api-service and acme/webapp everywhere they
