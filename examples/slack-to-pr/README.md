@@ -3,7 +3,7 @@
 Mention the factory in one Slack channel to request a code change. Progress,
 questions, and the pull request link stay in the same thread. A human reviews
 and merges. This example replaces the intake in
-[`01-single-repo-quickstart`](../01-single-repo-quickstart) with Slack
+[`single-repo-quickstart`](../single-repo-quickstart) with Slack
 mentions.
 
 ## What this example shows
@@ -61,7 +61,7 @@ Slack activity that does not match this definition is handled as follows.
   still handle it.
 - **A direct message** is a `message_dm` event, which this definition does
   not subscribe to, so this route starts nothing. Add a `message_dm`
-  automation like [`02-sdlc-issue-to-pr`](../02-sdlc-issue-to-pr) if DMs
+  automation like [`sdlc-issue-to-pr`](../sdlc-issue-to-pr) if DMs
   should count.
 - **A plain reply in a thread that already has a work item** can continue
   that work item without a new mention. Warp classifies whether the reply is
@@ -133,7 +133,7 @@ channel invitations, and account linking in detail.
 From the repository root:
 
 ```bash
-python3 scripts/validate_factory_files.py examples/08-slack-to-pr
+python3 scripts/validate_factory_files.py examples/slack-to-pr
 ```
 
 The validator runs Warp's parser over the definition files. A misspelled
@@ -217,7 +217,7 @@ Fill in the four values first.
 
 ```text title="Set up Slack intake for my repository"
 Read the example at
-https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/08-slack-to-pr
+https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/slack-to-pr
 and set up the same factory for my repository. Copy its tree into my
 definition repository and replace these placeholders:
 

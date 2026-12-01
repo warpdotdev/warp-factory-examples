@@ -48,7 +48,7 @@ builds with.
 
 ## Use this example
 
-1. Copy the entire `01-single-repo-quickstart` directory into your own GitHub
+1. Copy the entire `single-repo-quickstart` directory into your own GitHub
    repository. You can place it at the repository root or in a subdirectory.
 2. Complete the [Customize the example](#customize-the-example) checklist
    below. It explains which placeholders to replace and any additional setup

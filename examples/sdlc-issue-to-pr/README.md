@@ -188,4 +188,4 @@ delivery, even when several of its triggers match the same event.
 
 For recurring work that doesn't start from a human request, such as a
 dependency sweep, see the cron automation in
-[`06-common-automations`](../06-common-automations).
+[`common-automations`](../common-automations).

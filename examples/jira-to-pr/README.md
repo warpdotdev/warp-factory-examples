@@ -3,7 +3,7 @@
 Assign or mention Warp on a Jira Cloud work item to request a code change.
 Progress appears in the agent session, and the result is linked on the work
 item. A human reviews and merges. This example replaces the intake in
-[`01-single-repo-quickstart`](../01-single-repo-quickstart) with Jira
+[`single-repo-quickstart`](../single-repo-quickstart) with Jira
 delegation.
 
 ## What this example shows
@@ -130,7 +130,7 @@ you always address Warp, so here it only names the factory.
 From the repository root:
 
 ```bash
-python3 scripts/validate_factory_files.py examples/11-jira-to-pr
+python3 scripts/validate_factory_files.py examples/jira-to-pr
 python3 scripts/check_conventions.py
 ```
 
@@ -204,7 +204,7 @@ Use one of these options to give an agent the setup prompt below.
 <!-- terminology-allow-end -->
 
 ```text title="Set up Jira delegation for my repository"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/11-jira-to-pr
+Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/jira-to-pr
 and set up the same factory for me. Ask which repository it should work on,
 which Jira Cloud project key it should serve, and where the definition
 files should live.
