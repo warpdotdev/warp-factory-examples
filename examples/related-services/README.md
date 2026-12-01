@@ -36,10 +36,10 @@ and identifies corrected heads that were not independently re-reviewed.
 
 ```
 factory.yaml                two repositories, alias Services
-agents/
-  foreman/agent.md          FOREMAN, decides the order, posts it on the issue
-  implementer/agent.md      IMPLEMENT, one PR per repository, contract checks
-  reviewer/agent.md         REVIEW, contract consistency for one PR or a pair
+workers/
+  foreman/worker.md          FOREMAN, decides the order, posts it on the issue
+  implementer/worker.md      IMPLEMENT, one PR per repository, contract checks
+  reviewer/worker.md         REVIEW, contract consistency for one PR or a pair
 automations/
   issue-labeled/automation.md   github/issue_labeled, either repo, factory-ready
 runners/
@@ -159,7 +159,7 @@ stops.
 6. Create the `factory-ready` label in both repositories, or change `labels`
    in `automations/issue-labeled/automation.md` to a label you already use.
 7. Adjust `alias`. It becomes the factory's @-mention handle.
-8. Optionally change `agentDefaults.model` to any Warp Agent model ID.
+8. Optionally change `workerDefaults.model` to any Warp Agent model ID.
 
 ## Validate the example
 

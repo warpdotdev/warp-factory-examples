@@ -26,11 +26,11 @@ handoff; a person merges the PR.
 ## Directory structure
 
 ```
-factory.yaml                 agentDefaults.model: auto (Warp Agent harness)
-agents/
-  foreman/agent.md           inherits the Warp Agent default
-  implementer/agent.md       harness: claude / opus, runner: linux-arm64
-  reviewer/agent.md          harness: codex / gpt-5.3-codex / reasoningLevel: high
+factory.yaml                 workerDefaults.model: auto (Warp Agent harness)
+workers/
+  foreman/worker.md           inherits the Warp Agent default
+  implementer/worker.md       harness: claude / opus, runner: linux-arm64
+  reviewer/worker.md          harness: codex / gpt-5.3-codex / reasoningLevel: high
 automations/
   issue-labeled/automation.md
 runners/

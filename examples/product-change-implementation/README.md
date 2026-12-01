@@ -31,12 +31,12 @@ baseline. For triage, optional mobile work, and other intake sources, see
 
 ```text
 factory.yaml                       inline Blueprint, acme/webapp, alias Webapp
-agents/
-  foreman/agent.md                 FOREMAN, communication and role boundaries
-  spec/agent.md                    SPEC, writes the committed spec
+workers/
+  foreman/worker.md                 FOREMAN, communication and role boundaries
+  spec/worker.md                    SPEC, writes the committed spec
     skills/spec-format/SKILL.md    short spec template
-  implementer/agent.md             IMPLEMENT, model auto-genius, same draft PR
-  reviewer/agent.md                REVIEW, reports current-head findings to foreman
+  implementer/worker.md             IMPLEMENT, model auto-genius, same draft PR
+  reviewer/worker.md                REVIEW, reports current-head findings to foreman
 automations/
   factory-ready/automation.md      github/issue_labeled, factory-ready
   issue-mentioned/automation.md    github/issue_mentioned, handle + routing label
@@ -393,7 +393,7 @@ to tuning.
 2. Adjust the implementer model using the `model:` line in
    `workers/implementer/worker.md`, currently `auto-genius`. Compare `auto`,
    `auto-efficient`, or another supported Warp Agent model on simple changes.
-   Change this agent's model, not `agentDefaults.model`, which affects every
+   Change this agent's model, not `workerDefaults.model`, which affects every
    agent inheriting it. Compare candidates on the same task with
    [benchmarks](https://docs.warp.dev/factories/benchmarks/) before
    adopting one.
@@ -415,7 +415,7 @@ coding agent connected through [MCP](https://docs.warp.dev/factories/factory-mcp
 
 ```text title="Set up the product-change factory"
 Copy `product-change-implementation` from the immutable examples revision linked in this README's
-exercise, including factory.yaml, agents/, both automations, and runners/.
+exercise, including factory.yaml, workers/, both automations, and runners/.
 Use OWNER/REPO as the work repository and DEFINITION_PATH for the definition.
 Replace acme/webapp in the repository entry, Blueprint intake, and automation
 filters. Set alias to ALIAS and the mention label to factory:ALIAS.

@@ -36,10 +36,10 @@ filesystem isolation.
 
 ```
 factory.yaml
-agents/
-  foreman/agent.md        FOREMAN, scopes each issue to apps/web and routes it
-  implementer/agent.md    IMPLEMENT, tests affected packages, declares shared edits
-  reviewer/agent.md       REVIEW, checks the declaration against the diff
+workers/
+  foreman/worker.md        FOREMAN, scopes each issue to apps/web and routes it
+  implementer/worker.md    IMPLEMENT, tests affected packages, declares shared edits
+  reviewer/worker.md       REVIEW, checks the declaration against the diff
 automations/
   web-issue-labeled/automation.md   github/issue_labeled, filtered to factory-ready:web
 runners/
@@ -140,7 +140,7 @@ on the sandbox to add tools the image lacks.
    `skills/monorepo-ownership/SKILL.md`.
 4. Replace the product directory `apps/web` and the shared-package glob
    `packages/*` wherever they appear: `skills/monorepo-ownership/SKILL.md`,
-   the Blueprint prompts, the three `agents/*/agent.md` prompts,
+   the Blueprint prompts, the three `workers/*/worker.md` prompts,
    `runners/linux-web.yaml`, and the automation body.
 5. Create the label `factory-ready:web` in the repository, or rename it in
    `automations/web-issue-labeled/automation.md` (filter and body). The
