@@ -427,6 +427,7 @@ Validate the complete substituted tree. Open a definition PR, then list the
 GitHub access, labels, availability, and application steps that still need me.
 Do not apply a live configuration without separate authorization.
 ```
+
 ## Exercise: edit a committed spec
 
 Use a separate disposable issue to document helper unit tests. No React app
@@ -436,7 +437,7 @@ plus one committed spec file.
 1. Follow [the shared repository preparation](../sdlc-issue-to-pr#prepare-the-two-repositories).
    Use a fresh fork or the same unchanged `blueprint-demo` baseline. Acquire
    the definition and helper at
-   [6087289dd40cdffe86ea37a7392b18fcad76aed4](https://github.com/warpdotdev/warp-factory-examples/tree/6087289dd40cdffe86ea37a7392b18fcad76aed4).
+   [885d7a2931c9ff6fa4c290a039866462deb86274](https://github.com/warpdotdev/warp-factory-examples/tree/885d7a2931c9ff6fa4c290a039866462deb86274).
    Copy `examples/product-change-implementation/.` into a separate empty
    definition repository instead of `sdlc-issue-to-pr`.
 2. Complete [Customize the example](#customize-the-example). Set the one work

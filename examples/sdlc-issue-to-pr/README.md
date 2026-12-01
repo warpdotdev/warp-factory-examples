@@ -187,6 +187,7 @@ deliveries.
 For recurring work that doesn't start from a human request, such as a
 dependency sweep, see the cron automation in
 [`common-automations`](../common-automations).
+
 ## Exercise: plan and revise one PR
 
 Use a disposable fork to document a validator command. The expected final
@@ -217,15 +218,16 @@ separate authorization.
    ```
 
 4. On GitHub, set the fork's default branch to `blueprint-demo`. Check that
-   its README does not explain single-example validation or exit code 2.
+   its README's "Validate an example" section does not yet show the SDLC
+   validation command or explain exit code 2.
 5. Copy the definition and validation helper from the same
-   [pinned revision](https://github.com/warpdotdev/warp-factory-examples/tree/6087289dd40cdffe86ea37a7392b18fcad76aed4).
+   [pinned revision](https://github.com/warpdotdev/warp-factory-examples/tree/885d7a2931c9ff6fa4c290a039866462deb86274).
    You need Git and Python 3 locally. The `main` branch does not yet contain
    this Blueprint.
 
    ```bash
    git clone https://github.com/warpdotdev/warp-factory-examples.git blueprint-source
-   git -C blueprint-source checkout --detach 6087289dd40cdffe86ea37a7392b18fcad76aed4
+   git -C blueprint-source checkout --detach 885d7a2931c9ff6fa4c290a039866462deb86274
    git clone DEFINITION_REPO_URL blueprint-definition
    cp -R blueprint-source/examples/sdlc-issue-to-pr/. blueprint-definition/
    ```
@@ -293,11 +295,11 @@ commit you pushed.
 
 ### Request planning, approval, and a revision
 
-1. In the work fork, open `Document single-example validation`. Apply
+1. In the work fork, open `Document SDLC validation and exit code 2`. Apply
    `factory:blueprint-demo` before posting a new comment with `@warp` and:
 
    ```text
-   In the root README, document:
+   In the root README's "Validate an example" section, add the SDLC command:
    python3 scripts/validate_factory_files.py examples/*sdlc-issue-to-pr
    Explain that exit code 2 means validation did not run and is not a pass.
    Keep implementation changes in README.md; the committed specification is
