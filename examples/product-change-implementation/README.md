@@ -427,3 +427,74 @@ Validate the complete substituted tree. Open a definition PR, then list the
 GitHub access, labels, availability, and application steps that still need me.
 Do not apply a live configuration without separate authorization.
 ```
+## Exercise: edit a committed spec
+
+Use a separate disposable issue to document helper unit tests. No React app
+or application fixture is needed. The final work diff is `CONTRIBUTING.md`
+plus one committed spec file.
+
+1. Follow [the shared repository preparation](../sdlc-issue-to-pr#prepare-the-two-repositories).
+   Use a fresh fork or the same unchanged `blueprint-demo` baseline. Acquire
+   the definition and helper at
+   [6087289dd40cdffe86ea37a7392b18fcad76aed4](https://github.com/warpdotdev/warp-factory-examples/tree/6087289dd40cdffe86ea37a7392b18fcad76aed4).
+   Copy `examples/product-change-implementation/.` into a separate empty
+   definition repository instead of `sdlc-issue-to-pr`.
+2. Complete [Customize the example](#customize-the-example). Set the one work
+   repository to your fork, `alias: blueprint-spec-demo`, and the mention
+   filter's routing label to `factory:blueprint-spec-demo`. Preserve both
+   handles and the `factory-ready` label filter.
+3. Set `runners/linux-node.yaml` to `python:3.12-bookworm`. There are no
+   application setup commands to keep. Confirm `git --version` and
+   `python3 --version` in the actual runtime. In the `implement` and `review`
+   prompts, name the two Python commands below as checks for this exercise.
+   Keep worker/model settings, `workers/spec/skills/spec-format/SKILL.md`,
+   both automations, and the native gates.
+4. Validate the entire substituted definition with the helper acquired at
+   that same revision. Use the [validation command and authorization
+   boundary](../sdlc-issue-to-pr#validate-then-apply-only-with-authorization).
+   Commit it. Apply only with separate authorization to a disposable
+   GitHub-backed factory. Confirm the applied revision, automations,
+   `blueprint-demo` checkout and PR base before sending work.
+5. Open a new issue titled `Document helper unit tests` in the work fork:
+
+   ```text
+   Document these commands in CONTRIBUTING.md:
+   python3 scripts/test_check_conventions.py -v
+   python3 scripts/test_verify_default_agents.py -v
+   Keep implementation changes in CONTRIBUTING.md; the committed spec is the
+   only other allowed file. Run both commands and report their actual results.
+   Open a draft PR and wait for my approval of its committed spec before
+   implementation. Do not merge.
+   ```
+
+6. Apply `factory-ready`. Expect one spec-only draft PR and a `spec-review`
+   request in the original issue naming the spec path and committed revision.
+   Implementation must remain blocked.
+7. On that same PR branch, edit and commit the spec file to require an explicit
+   distinction between helper unit tests and server validation. In the original
+   issue, reply with a new `@warp` mention, the spec PR link, and the edited
+   commit SHA: `Approve the current spec at this revision, including my
+   helper-test versus server-validation requirement. Keep the PR draft.
+   Do not merge.` If the gate asks which revision you mean, answer it.
+8. Confirm implementation reads that edited file and uses the existing
+   branch and PR. Run the two commands locally if you want to compare reported
+   results. Test counts are observations, not promises to put in the docs.
+   Inspect the independent review's head SHA.
+9. In the same issue, post: `@warp Revise the same PR to distinguish these
+   helper unit tests from the separate pinned-default snapshot check,
+   scripts/verify_default_agents.py. Keep implementation in CONTRIBUTING.md,
+   rerun both helper tests, and do not merge.`
+10. Confirm another independent review covers the revised head and the same
+    PR contains only `CONTRIBUTING.md` and the spec file. Leave it draft and
+    unmerged. Record the spec revision, both implementation heads, checks,
+    and run links.
+
+Use [the shared recovery steps](../sdlc-issue-to-pr#recover-a-blocked-exercise)
+for access, validation, nonmatching intake, stale approval, closed specs, failed
+checks, or human waits. A legacy `spec-approved` label or an approval without a
+pending matching spec never starts implementation.
+
+This draft exercise still needs verification of availability, successful
+application of the customized definition, the runner's tools, and the live
+approval and revision steps. Parser validation and the illustrative trace
+do not verify those results.
