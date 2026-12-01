@@ -70,14 +70,16 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   checks the request's scope and returns a linked pull request for human
   review. This example also explains when to use assignment instead of labels.
 - [`examples/blueprint-linear`](examples/blueprint-linear):
-  Minimal two-stage blueprint using `workers/` that plans a change and then
-  implements it unconditionally.
+  Minimal two-stage blueprint using `workers/` that extracts incident notes
+  into a structured handoff unconditionally (`extract` to `handoff`).
 - [`examples/blueprint-revision-loop`](examples/blueprint-revision-loop):
-  Blueprint using `workers/` with conditional transitions that loop back to
-  implementation when review requests changes.
+  Blueprint using `workers/` with conditional entry and a same-worker
+  self-check loop (not independent review) that drafts and checks a release
+  note until it meets the request.
 - [`examples/blueprint-human-gate`](examples/blueprint-human-gate):
-  Blueprint using `workers/` that pauses at a human approval gate before
-  continuing to implementation.
+  Blueprint using `workers/` that pauses at a human `audience-choice` gate so
+  a person chooses customers, the internal incident channel, or cancellation
+  before writing an incident update.
 - [`examples/monorepo-product`](examples/monorepo-product):
   Scope a factory to one product in a monorepo and verify changes across
   affected packages. Changes to shared packages require a draft pull request

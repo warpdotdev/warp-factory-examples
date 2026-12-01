@@ -34,20 +34,20 @@ successful completion.
 - The `integrations` list declares `slack` and `linear`, and the factory
   covers multiple repositories.
 - Skills under `skills/` are available to every agent. Skills under
-  `agents/<name>/skills/` are available only to that agent.
+  `workers/<name>/skills/` are available only to that agent.
 
 ## Directory structure
 
 ```
 factory.yaml
-agents/
-  foreman/agent.md       FOREMAN
-  triage/agent.md        TRIAGE   (model: auto-efficient)
-  spec/agent.md          SPEC
-  implementer/agent.md   IMPLEMENT (runner: linux-build)
+workers/
+  foreman/worker.md       FOREMAN
+  triage/worker.md        TRIAGE   (model: auto-efficient)
+  spec/worker.md          SPEC
+  implementer/worker.md   IMPLEMENT (runner: linux-build)
     skills/testing-standards/SKILL.md
-  reviewer/agent.md      REVIEW   (model: auto-genius)
-  mobile-build/agent.md  CUSTOM   (runner: macos-build)
+  reviewer/worker.md      REVIEW   (model: auto-genius)
+  mobile-build/worker.md  CUSTOM   (runner: macos-build)
 automations/
   slack-app-mentions/    slack/app_mention
   slack-dms/             slack/message_dm

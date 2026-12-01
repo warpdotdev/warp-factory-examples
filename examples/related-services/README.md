@@ -36,10 +36,10 @@ and identifies corrected heads that were not independently re-reviewed.
 
 ```
 factory.yaml                two repositories, alias Services
-agents/
-  foreman/agent.md          FOREMAN, decides the order, posts it on the issue
-  implementer/agent.md      IMPLEMENT, one PR per repository, contract checks
-  reviewer/agent.md         REVIEW, contract consistency for one PR or a pair
+workers/
+  foreman/worker.md          FOREMAN, decides the order, posts it on the issue
+  implementer/worker.md      IMPLEMENT, one PR per repository, contract checks
+  reviewer/worker.md         REVIEW, contract consistency for one PR or a pair
 automations/
   issue-labeled/automation.md   github/issue_labeled, either repo, factory-ready
 runners/
@@ -159,7 +159,7 @@ stops.
 6. Create the `factory-ready` label in both repositories, or change `labels`
    in `automations/issue-labeled/automation.md` to a label you already use.
 7. Adjust `alias`. It becomes the factory's @-mention handle.
-8. Optionally change `agentDefaults.model` to any Warp Agent model ID.
+8. Optionally change `workerDefaults.model` to any Warp Agent model ID.
 
 ## Validate the example
 
@@ -271,7 +271,7 @@ Replace the uppercase placeholders, then send this to your foreman through
 <!-- terminology-allow-end -->
 
 ```text title="Set up a related-services factory"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/6087289dd40cdffe86ea37a7392b18fcad76aed4/examples/related-services
+Read https://github.com/warpdotdev/warp-factory-examples/tree/885d7a2931c9ff6fa4c290a039866462deb86274/examples/related-services
 and set up the same factory for my repositories. My provider repository is
 OWNER/PROVIDER; it owns the API contract. My consumer repository is
 OWNER/CONSUMER. Replace acme/api-service and acme/webapp everywhere they

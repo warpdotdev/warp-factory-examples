@@ -134,6 +134,42 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(validator.classify("workers/deep/nested/worker.md"), ("invalid", ""))
         self.assertEqual(validator.classify("agents/foreman/agent.md"), ("agent", "foreman"))
 
+    def test_malformed_worker_path_is_submitted_for_server_rejection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "factory.yaml").write_text(
+                "schemaVersion: v1alpha1\nname: test\nrepositories: []\nworkerDefaults:\n  model: auto\n"
+            )
+            (root / "workers/foreman").mkdir(parents=True)
+            (root / "workers/foreman/worker.md").write_text("---\nworkerRole: FOREMAN\n---\nRoute.\n")
+            (root / "workers/deep/nested").mkdir(parents=True)
+            (root / "workers/deep/nested/worker.md").write_text("---\nworkerRole: REVIEW\n---\nBad.\n")
+
+            files, problems = validator.collect_tree(root)
+            self.assertEqual(problems, [])
+            paths = {file["path"] for file in files}
+            self.assertIn("workers/deep/nested/worker.md", paths)
+
+            with mock.patch.object(
+                validator,
+                "_request_json",
+                return_value={
+                    "schema_version": "v1alpha1",
+                    "diagnostics": [
+                        {
+                            "path": "workers/deep/nested/worker.md",
+                            "code": "FF_UNSUPPORTED_PATH",
+                            "message": "unsupported path",
+                        }
+                    ],
+                },
+            ) as request, mock.patch.dict("os.environ", {}, clear=True):
+                outcome = validator.validate(root, "https://validator.example")
+            submitted = {f["path"] for f in request.call_args.kwargs["payload"]["files"]}
+            self.assertIn("workers/deep/nested/worker.md", submitted)
+            self.assertEqual(len(outcome.problems), 1)
+            self.assertEqual(outcome.problems[0].path, "workers/deep/nested/worker.md")
+
     def test_resource_bytes_are_sent_verbatim(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
