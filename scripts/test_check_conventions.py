@@ -50,11 +50,25 @@ agentDefaults:
 
 
 def write_clean_example(root: Path) -> Path:
-    example = root / "examples" / "00-fixture"
+    example = root / "examples" / "fixture"
     (example / "agents" / "foreman").mkdir(parents=True)
     (example / "runners").mkdir(parents=True)
     (example / "factory.yaml").write_text(FACTORY)
     (example / "agents" / "foreman" / "agent.md").write_text(FOREMAN)
+    (example / "runners" / "linux-standard.yaml").write_text(RUNNER)
+    return example
+
+
+def write_clean_workers_example(root: Path) -> Path:
+    example = root / "examples" / "workers-fixture"
+    (example / "workers" / "foreman").mkdir(parents=True)
+    (example / "runners").mkdir(parents=True)
+    (example / "factory.yaml").write_text(
+        FACTORY.replace("agentDefaults:", "workerDefaults:")
+    )
+    (example / "workers" / "foreman" / "worker.md").write_text(
+        FOREMAN.replace("agentType: FOREMAN", "workerRole: FOREMAN")
+    )
     (example / "runners" / "linux-standard.yaml").write_text(RUNNER)
     return example
 
@@ -149,11 +163,39 @@ class CheckConventionsTest(unittest.TestCase):
                     result = run_checker(root)
                     self.assertEqual(result.returncode, 1, f"{label}: {result.stdout}")
 
+    def test_clean_workers_tree_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_workers_example(root)
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Conventions OK", result.stdout)
+
+    def test_mixed_agents_and_workers_roots_are_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = write_clean_workers_example(root)
+            (example / "agents" / "other").mkdir(parents=True)
+            (example / "agents" / "other" / "agent.md").write_text(
+                FOREMAN.replace("agentType: FOREMAN", "agentType: REVIEW")
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("cannot combine agents/ and workers/", result.stdout)
+
+    def test_numeric_prefix_example_directory_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_example(root).rename(root / "examples" / "01-numbered")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("numeric prefix", result.stdout)
+
     def test_github_snapshot_exemption_is_limited_to_exact_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             example = write_clean_example(root).rename(
-                root / "examples" / "09-github-skill"
+                root / "examples" / "github-skill"
             )
             snapshot = example / "skills" / "github" / "SKILL.md"
             snapshot.parent.mkdir(parents=True)
@@ -173,7 +215,7 @@ class CheckConventionsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             example = write_clean_example(root).rename(
-                root / "examples" / "09-github-skill"
+                root / "examples" / "github-skill"
             )
             snapshot = example / "skills" / "github" / "SKILL.md"
             snapshot.parent.mkdir(parents=True)

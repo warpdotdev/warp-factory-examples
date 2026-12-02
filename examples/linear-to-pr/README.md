@@ -18,7 +18,7 @@ A human reviews and merges.
   session. The foreman stops when an issue has no acceptance criteria or
   is out of scope.
 - This example uses the two-agent workflow from
-  [`01-single-repo-quickstart`](../01-single-repo-quickstart), with intake
+  [`single-repo-quickstart`](../single-repo-quickstart), with intake
   changed from a GitHub label to a Linear delegation.
 
 ## Directory structure
@@ -136,7 +136,7 @@ automatic claim-time transition.
 From the repository root:
 
 ```bash
-python3 scripts/validate_factory_files.py examples/10-linear-to-pr
+python3 scripts/validate_factory_files.py examples/linear-to-pr
 ```
 
 A passing run prints `factory files are valid.`, the disclosure that
@@ -235,7 +235,7 @@ MCP](https://docs.warp.dev/factories/factory-mcp/), after filling in the two
 angle-bracket values:
 
 ```text title="Set up Linear delegation to PR for my repository"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/10-linear-to-pr
+Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/linear-to-pr
 and set up the same factory for my repository <owner/repo>, whose issues
 live in the Linear team <team name>. Keep the tree shape: one foreman, one
 implementation agent, one `linear` / `agent_session_created` automation

@@ -16,68 +16,68 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
 
 ## The examples
 
-- [`examples/00-warp-default-agents`](examples/00-warp-default-agents):
+- [`examples/warp-default-agents`](examples/warp-default-agents):
   Explore the five default agents Warp creates for every new factory,
   including their prompts, descriptions, and models. Copy this example to
   edit and version their configurations.
-- [`examples/01-single-repo-quickstart`](examples/01-single-repo-quickstart):
+- [`examples/single-repo-quickstart`](examples/single-repo-quickstart):
   Start with this example to set up a factory for a single repository. A
   foreman routes labeled GitHub issues to an implementation agent, which
   opens a pull request with the changes.
-- [`examples/02-sdlc-issue-to-pr`](examples/02-sdlc-issue-to-pr):
+- [`examples/sdlc-issue-to-pr`](examples/sdlc-issue-to-pr):
   Take requests from Slack, Linear, and GitHub through triage,
   specification, implementation, and review to produce pull requests for
   human review. This example extends the default agents with a custom agent
   and shows how to configure models, compute resources, skills, and automated
   scoring.
-- [`examples/03-multi-harness`](examples/03-multi-harness):
+- [`examples/multi-harness`](examples/multi-harness):
   Coordinate work with the Warp Agent harness, implement changes with
   Claude Code, and review them with Codex. This example also shows how to
   authenticate third-party harnesses with managed secrets.
-- [`examples/04-code-review-only`](examples/04-code-review-only):
+- [`examples/code-review-only`](examples/code-review-only):
   Review newly opened pull requests and post findings for a human to
   consider. A single agent serves as both the foreman and reviewer.
-- [`examples/05-ui-verification`](examples/05-ui-verification):
+- [`examples/ui-verification`](examples/ui-verification):
   Check UI changes and reproduce reported bugs by having an agent run your
   app in a browser. Labels on pull requests and issues trigger the checks,
   and the agent posts links to screenshots and recordings.
-- [`examples/06-common-automations`](examples/06-common-automations):
+- [`examples/common-automations`](examples/common-automations):
   Automate routine maintenance with one agent that triages CI failures,
   audits dependencies weekly, checks documentation when code is pushed, and
   responds to Slack reactions.
-- [`examples/07-self-hosted-worker`](examples/07-self-hosted-worker):
+- [`examples/self-hosted-worker`](examples/self-hosted-worker):
   Run the quickstart factory on your own infrastructure. This example shows
   how to select a self-hosted worker with `workerHost` and configure a runner
   that matches the worker's platform.
-- [`examples/08-slack-to-pr`](examples/08-slack-to-pr):
+- [`examples/slack-to-pr`](examples/slack-to-pr):
   Request code changes by mentioning the factory in a designated Slack
   channel. The foreman confirms the request and returns progress, questions,
   and the pull request link in the same thread.
-- [`examples/09-github-skill`](examples/09-github-skill):
+- [`examples/github-skill`](examples/github-skill):
   Version a shared GitHub skill and review its updates separately from the
   factory configuration. The starting point is an exact historical default
   skill from before managed GitHub MCP support.
-- [`examples/10-linear-to-pr`](examples/10-linear-to-pr):
+- [`examples/linear-to-pr`](examples/linear-to-pr):
   Delegate Linear issues from one team to a factory. The agents report
   progress in the agent session and attach the pull request to the issue
   for human review.
-- [`examples/11-jira-to-pr`](examples/11-jira-to-pr):
+- [`examples/jira-to-pr`](examples/jira-to-pr):
   Assign or mention Warp on a Jira Cloud work item to request a code change.
   The factory limits intake by project and returns the pull request link
   in the agent session and a work-item comment.
-- [`examples/12-github-assigned-issue`](examples/12-github-assigned-issue):
+- [`examples/github-assigned-issue`](examples/github-assigned-issue):
   Start work by assigning a labeled GitHub issue to the factory. The foreman
   checks the request's scope and returns a linked pull request for human
   review. This example also explains when to use assignment instead of labels.
-- [`examples/24-monorepo-product`](examples/24-monorepo-product):
+- [`examples/monorepo-product`](examples/monorepo-product):
   Scope a factory to one product in a monorepo and verify changes across
   affected packages. Changes to shared packages require a draft pull request
   and review from their owners.
-- [`examples/25-related-services`](examples/25-related-services):
+- [`examples/related-services`](examples/related-services):
   Coordinate changes across an API and its consumer. The factory checks
   contract compatibility and opens one pull request per changed repository,
   with a provider-first merge order when both repositories change.
-- [`examples/26-product-change-implementation`](examples/26-product-change-implementation):
+- [`examples/product-change-implementation`](examples/product-change-implementation):
   Take a small product change through specification, human approval,
   implementation, and review on the same pull request. An illustrative
   walkthrough shows the expected outputs and how to compare configuration
@@ -102,7 +102,7 @@ After setup, Warp syncs changes pushed to the configured branch once the
 Check that an example is a valid factory definition:
 
 ```bash
-python3 scripts/validate_factory_files.py examples/01-single-repo-quickstart
+python3 scripts/validate_factory_files.py examples/single-repo-quickstart
 ```
 
 ## Layout rules

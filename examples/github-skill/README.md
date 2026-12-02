@@ -86,7 +86,7 @@ SOURCE_REF=249c621bc8f0e001bcffd8413d63f5b26f539249
 SOURCE_DIR=logic/factorysource/defaults/skills/github
 for file in SKILL.md scripts/resolve-threads; do
   git -C "$WARP_SERVER" show "$SOURCE_REF:$SOURCE_DIR/$file" \
-    | cmp - "examples/09-github-skill/skills/github/$file" || break
+    | cmp - "examples/github-skill/skills/github/$file" || break
 done
 ```
 

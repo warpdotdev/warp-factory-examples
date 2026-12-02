@@ -4,7 +4,7 @@ Scope a factory to `apps/web` inside a monorepo. Changes are checked against
 every affected workspace package. Shared-package edits are declared in a
 draft pull request with review requested from their owners. A human controls
 readiness and merging. This extends
-[`01-single-repo-quickstart`](../01-single-repo-quickstart) with shared-impact
+[`single-repo-quickstart`](../single-repo-quickstart) with shared-impact
 review.
 
 ## What this example shows
@@ -48,7 +48,7 @@ skills/
 The automation has one trigger, `github` / `issue_labeled` on
 `acme/monorepo`, filtered to the label `factory-ready:web`. The label does
 two jobs. It is the maintainer's approval, as `factory-ready` is in
-[`01-single-repo-quickstart`](../01-single-repo-quickstart), and it names
+[`single-repo-quickstart`](../single-repo-quickstart), and it names
 the product, so the foreman knows which directory the work belongs to
 before it reads the issue. Filter keys combine with AND, but a `labels`
 list matches any of its values, so one trigger cannot require two labels.
@@ -117,7 +117,7 @@ Both runner setup commands end in `|| echo "Warning: ..." >&2`. A setup
 command that exits non-zero fails the whole sandbox before any agent can
 read the error, so a flaky registry would become a failed run with nothing
 to inspect. See the same rule in
-[`02-sdlc-issue-to-pr`](../02-sdlc-issue-to-pr). A logged warning lets the
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr). A logged warning lets the
 implementer see it and rerun the install from the skill.
 Every setup command starts from `/workspace`, which is why the install
 changes into `/workspace/monorepo` first.
@@ -166,7 +166,7 @@ on the sandbox to add tools the image lacks.
 Run these checks from the repository root.
 
 ```bash
-python3 scripts/validate_factory_files.py examples/24-monorepo-product
+python3 scripts/validate_factory_files.py examples/monorepo-product
 python3 scripts/check_conventions.py
 ```
 
@@ -245,7 +245,7 @@ coding agent connected to your factory through
 placeholders first.
 
 ```text title="Set up a product-scoped monorepo factory"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/24-monorepo-product
+Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/monorepo-product
 and set up the same factory for my monorepo, OWNER/REPO. Keep its shape:
 one repository; a foreman that scopes every task to one product directory;
 an implementer that installs affected dependents and their dependencies

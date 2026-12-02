@@ -38,7 +38,7 @@ resources that Warp provides when you create a factory:
 - The skills referenced by the prompts, including `github`, `slack`,
   `linear`/`jira`, `code-review`, and `ui-verification`.
 - The default automations. See
-  [`02-sdlc-issue-to-pr`](../02-sdlc-issue-to-pr) for an example that includes
+  [`sdlc-issue-to-pr`](../sdlc-issue-to-pr) for an example that includes
   them.
 - The five default scorers.
 

@@ -52,7 +52,7 @@ DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 # CONTRIBUTING.md ("Before opening a PR").
 VENDORED = {
     "scripts/validate_factory_files.py",
-    "examples/09-github-skill/skills/github/SKILL.md",
+    "examples/github-skill/skills/github/SKILL.md",
 }
 
 # This checker and its tests have to name the banned terms in order to ban
@@ -94,10 +94,29 @@ def example_dirs(root: Path) -> list[Path]:
 def check_structure(root: Path, problems: list[str]) -> None:
     for example in example_dirs(root):
         rel = example.relative_to(root)
+        if re.match(r"^[0-9]{2}-", example.name):
+            problems.append(
+                f"{rel}: example directory must use a descriptive name without a numeric prefix"
+            )
+
         runners = {p.stem for p in (example / "runners").glob("*.yaml")}
-        agents = {p.name for p in (example / "agents").iterdir() if p.is_dir()} if (
-            example / "agents"
-        ).is_dir() else set()
+        has_agents = (example / "agents").is_dir()
+        has_workers = (example / "workers").is_dir()
+        if has_agents and has_workers:
+            problems.append(
+                f"{rel}: cannot combine agents/ and workers/ in the same factory definition"
+            )
+            continue
+
+        if has_workers:
+            worker_root, worker_file = example / "workers", "worker.md"
+        else:
+            worker_root, worker_file = example / "agents", "agent.md"
+        workers = (
+            {p.name for p in worker_root.iterdir() if p.is_dir()}
+            if worker_root.is_dir()
+            else set()
+        )
 
         # runner: references resolve.
         for path in list(example.rglob("*.yaml")) + list(example.rglob("*.md")):
@@ -113,28 +132,33 @@ def check_structure(root: Path, problems: list[str]) -> None:
                         f"runners/{name}.yaml (have: {sorted(runners) or 'none'})"
                     )
 
-        # Scorer agents: entries resolve.
+        # Scorer workers:/agents: entries resolve.
         for scorer in (example / "scorers").glob("*/scorer.md"):
             body = scorer.read_text()
-            block = re.search(r"^agents:\n((?:\s*-\s*\S+\n)+)", body, re.M)
+            block = re.search(r"^(?:workers|agents):\n((?:\s*-\s*\S+\n)+)", body, re.M)
             if not block:
                 continue
             for name in re.findall(r"-\s*(\S+)", block.group(1)):
-                if name not in agents:
+                if name not in workers:
                     problems.append(
-                        f"{scorer.relative_to(root)}: scores agent {name!r}, "
-                        f"which is not an agent directory (have: {sorted(agents)})"
+                        f"{scorer.relative_to(root)}: scores worker {name!r}, "
+                        f"which is not a declared directory under {worker_root.name}/ "
+                        f"(have: {sorted(workers)})"
                     )
 
         # Exactly one foreman.
-        foremen = [
-            d for d in sorted(agents)
-            if frontmatter_of(example / "agents" / d / "agent.md").get("agentType")
-            in ("FOREMAN", "MAIN")
-        ]
+        foremen = []
+        for name in sorted(workers):
+            path = worker_root / name / worker_file
+            if not path.is_file():
+                continue
+            fm = frontmatter_of(path)
+            role = fm.get("workerRole") or fm.get("agentType")
+            if role in ("FOREMAN", "MAIN"):
+                foremen.append(name)
         if len(foremen) != 1:
             problems.append(
-                f"{rel}: expected exactly one FOREMAN/MAIN agent, found "
+                f"{rel}: expected exactly one FOREMAN/MAIN worker, found "
                 f"{len(foremen)} ({foremen or 'none'})"
             )
 
@@ -150,7 +174,7 @@ def markdown_files(root: Path) -> list[Path]:
 def check_example_links(root: Path, problems: list[str]) -> None:
     known = {d.name for d in example_dirs(root)}
     for path in markdown_files(root):
-        for match in re.finditer(r"examples/([0-9]{2}-[a-z0-9-]+)", path.read_text()):
+        for match in re.finditer(r"(?<![a-z0-9-])examples/([a-z0-9][a-z0-9-]*)", path.read_text()):
             name = match.group(1)
             if name not in known:
                 problems.append(

@@ -11,7 +11,7 @@ Use this example to test and tune a factory. Run one small change, compare
 its artifacts with the trace, then adjust one setting and start a fresh
 trial from the same recorded baseline. For intake from Slack
 or a tracker, or the triage stage, see
-[`02-sdlc-issue-to-pr`](../02-sdlc-issue-to-pr). This example stays on one
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr). This example stays on one
 task trace on purpose.
 
 ## What this example shows
@@ -101,7 +101,7 @@ one signal so a first run has exactly one thing to check.
 There is no trigger for free-text replies in this example. To let a
 maintainer steer the factory with `@warp` comments instead, add the
 `issue_mentioned` automation from
-[`02-sdlc-issue-to-pr`](../02-sdlc-issue-to-pr).
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).
 
 ### Unmatched events
 
@@ -159,7 +159,7 @@ repository's documented lint, typecheck, and test commands.
 Run these checks from the repository root.
 
 ```bash
-python3 scripts/validate_factory_files.py examples/26-product-change-implementation
+python3 scripts/validate_factory_files.py examples/product-change-implementation
 python3 scripts/check_conventions.py
 ```
 
@@ -461,7 +461,7 @@ coding agent connected to your factory over MCP, after replacing the
 angle-bracket placeholders.
 
 ```text title="Set up the product-change factory for my repository"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/26-product-change-implementation
+Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/product-change-implementation
 and set up the same factory for my repository <owner>/<repo>.
 
 1. Copy the example's tree into <path in my definition repository>, keeping

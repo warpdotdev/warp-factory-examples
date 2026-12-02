@@ -159,7 +159,7 @@ stops.
 Run these checks from the repository root.
 
 ```bash
-python3 scripts/validate_factory_files.py examples/25-related-services
+python3 scripts/validate_factory_files.py examples/related-services
 python3 scripts/check_conventions.py
 ```
 
@@ -265,7 +265,7 @@ coding agent connected through Factory MCP.
 <!-- terminology-allow-end -->
 
 ```text title="Set up a related-services factory"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/25-related-services
+Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/related-services
 and set up the same factory for my repositories. My provider repository is
 OWNER/PROVIDER; it owns the API contract. My consumer repository is
 OWNER/CONSUMER. Replace acme/api-service and acme/webapp everywhere they
@@ -284,6 +284,6 @@ definition.
 ```
 
 This example builds on
-[`01-single-repo-quickstart`](../01-single-repo-quickstart). For the same two
+[`single-repo-quickstart`](../single-repo-quickstart). For the same two
 repositories inside a full lifecycle with Slack and Linear intake, see
-[`02-sdlc-issue-to-pr`](../02-sdlc-issue-to-pr).
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

@@ -3,7 +3,7 @@
 Assign a labeled GitHub issue to the factory to request one bounded change.
 The result is a pull request linked on the issue. A human reviews and merges.
 This example replaces the readiness-label trigger in
-[`01-single-repo-quickstart`](../01-single-repo-quickstart) with assignment.
+[`single-repo-quickstart`](../single-repo-quickstart) with assignment.
 
 ## What this example shows
 
@@ -68,7 +68,7 @@ Events that do not match every filter are handled as follows.
   added later, because the event carries the teammate's login.
 - Assigning a pull request does not trigger work. That is a separate event,
   `pull_request_assigned`, with the same filter keys.
-  [`02-sdlc-issue-to-pr`](../02-sdlc-issue-to-pr) declares it alongside
+  [`sdlc-issue-to-pr`](../sdlc-issue-to-pr) declares it alongside
   `issue_assigned` and the two mention events in one automation.
 - An assignment made by a bot or app, such as an auto-assign action, is
   dropped because GitHub triggers skip bot senders by default
@@ -87,7 +87,7 @@ every key this event accepts.
 ## Choose assignment-based or label-based intake
 
 Label-based intake
-([`01-single-repo-quickstart`](../01-single-repo-quickstart), `issue_labeled`
+([`single-repo-quickstart`](../single-repo-quickstart), `issue_labeled`
 with `factory-ready`) makes readiness the signal. The label can be applied
 during triage or bulk processing, leaving the assignee field for the human
 responsible for the outcome.
@@ -162,7 +162,7 @@ setup procedure.
 From the repository root:
 
 ```bash
-python3 scripts/validate_factory_files.py examples/12-github-assigned-issue
+python3 scripts/validate_factory_files.py examples/github-assigned-issue
 ```
 
 A pass means the definition files parse and every trigger, filter key, and
@@ -251,7 +251,7 @@ MCP](https://docs.warp.dev/factories/factory-mcp/):
 
 ```text title="Set up assignment-based GitHub intake"
 Read the example at
-https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/12-github-assigned-issue
+https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/github-assigned-issue
 and set up the same factory for my repository OWNER/REPO.
 
 Keep the tree's shape: one foreman, one implementation agent, one
