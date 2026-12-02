@@ -5,8 +5,7 @@ PR. Edit the spec file on the PR branch, then approve its current committed
 revision in the original issue. A separate reviewer checks each revised head.
 A person decides readiness and merge.
 
-The [disposable-fork exercise](#exercise-edit-a-committed-spec) needs no application
-fixture. The React trace below is illustrative, not a recorded run. To compare
+The React trace below is illustrative, not a recorded run. To compare
 settings, use fresh issues and independently approved specs from the same
 baseline. For triage, optional mobile work, and other intake sources, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).
@@ -87,9 +86,8 @@ specialized automation. Do not assume another automation handles them.
 The default bot policy skips bot-generated events.
 
 The intake stage rejects questions, unreproduced bugs, and work spanning
-repositories before any branch. It permits the bounded documentation exercise
-below. Reapplying `factory-ready` to an issue with an open spec PR links that
-PR instead of creating a duplicate.
+repositories before any branch. Reapplying `factory-ready` to an issue with
+an open spec PR links that PR instead of creating a duplicate.
 
 ## Runner configuration
 
@@ -109,10 +107,9 @@ repository's documented lint, typecheck, and test commands.
    and replace `factory:Webapp` in the mention filter with `factory:YOUR_ALIAS`.
    Confirm the matching routing label exists before sending a mention.
 5. Select a runner image with your toolchain, including Git, in
-   `runners/linux-node.yaml`. For the Python exercise use `python:3.12-bookworm`.
+   `runners/linux-node.yaml`.
 6. Document the real lint, typecheck, and test commands in your work repository,
-   or name them in the `implement` and `review` stage prompts. Do not install an
-   application toolchain for a documentation-only exercise.
+   or name them in the `implement` and `review` stage prompts.
 7. To change where specs live, update the `spec` stage and `workers/spec/worker.md`
    together. Keep the approved revision and same-PR contract explicit.
 
@@ -414,8 +411,8 @@ Replace the uppercase placeholders, then send this to your foreman or a
 coding agent connected through [MCP](https://docs.warp.dev/factories/factory-mcp/).
 
 ```text title="Set up the product-change factory"
-Copy `product-change-implementation` from the immutable examples revision linked in this README's
-exercise, including factory.yaml, workers/, both automations, and runners/.
+Copy `examples/product-change-implementation` from `warpdotdev/warp-factory-examples`,
+including factory.yaml, workers/, both automations, and runners/.
 Use OWNER/REPO as the work repository and DEFINITION_PATH for the definition.
 Replace acme/webapp in the repository entry, Blueprint intake, and automation
 filters. Set alias to ALIAS and the mention label to factory:ALIAS.

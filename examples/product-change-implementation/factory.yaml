@@ -23,8 +23,7 @@ blueprint:
       outputs: |
         Scope decision, existing PR, current spec revision, and pending matching gate or revision request.
       prompt: |
-        Scope small user-visible changes to acme/webapp and one PR. Also permit
-        the bounded documentation setup exercise in this example's README.
+        Scope small user-visible changes to acme/webapp and one PR.
         Reject questions, unreproduced bugs, and multi-repository work with an
         explanation before any branch. Apply factory:<alias> to in-scope work
         before asking for an answer. Read linked artifacts and the conversation:

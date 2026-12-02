@@ -16,7 +16,7 @@ checkout is needed.
 - Copy this directory into a definition repository you control. Follow the
   [repository setup instructions](../../README.md#use-an-example), including
   validation and application, before testing.
-- Keep `repositories: []` and use fictional incident facts for the exercise.
+- Keep `repositories: []` and use fictional incident facts when testing.
   The procedures need no integration, secret, or project toolchain.
 
 ## Try the gate
