@@ -1,4 +1,4 @@
-# 04: Code review only
+# Code review only
 
 This example is a single-agent factory for code review. When someone opens a
 pull request, the agent reviews it and posts advisory findings, and a human

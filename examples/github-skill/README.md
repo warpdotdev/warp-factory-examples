@@ -1,4 +1,4 @@
-# 09: Version a GitHub skill
+# Version a GitHub skill
 
 Keep a shared GitHub skill in your factory definition and review its updates
 in pull requests. One foreman uses the skill for explicit requests in one

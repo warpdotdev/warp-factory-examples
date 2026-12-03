@@ -7,11 +7,16 @@ does not duplicate any of it. This one checks the things that are true of
 *this repository* rather than of the format:
 
 Structure
+  - every example directory uses a descriptive name without a numeric prefix,
+    and its README.md uses an unnumbered H1 heading
   - every `runner:` reference resolves to a runner file in the same example
-  - every Scorer's `agents:` entry names an agent directory that exists
+  - every Scorer's `workers:`/`agents:` entry names a worker/agent directory
+    that exists
   - every example has exactly one FOREMAN (or its MAIN alias)
+  - every blueprint example declares a top-level `blueprint:` block in
+    `factory.yaml` and uses `workers/` rather than legacy `agents/`
   - every `examples/<name>` path named in Markdown actually exists, so a
-    renumbering can't leave dangling links behind
+    directory rename can't leave dangling links behind
 
 Terminology (see CONTRIBUTING.md)
   - "roster" and "agent set" are not product terms; the five agents are
@@ -67,6 +72,17 @@ SELF_REFERENTIAL = {
 # says to quote these even when they break the capitalization rule.
 VERBATIM_PRODUCT_STRINGS = ("<Factory name>",)
 
+BLUEPRINT_EXAMPLES = {
+    "blueprint-linear",
+    "blueprint-revision-loop",
+    "blueprint-human-gate",
+    "sdlc-issue-to-pr",
+    "multi-harness",
+    "monorepo-product",
+    "related-services",
+    "product-change-implementation",
+}
+
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
 
 
@@ -94,10 +110,22 @@ def example_dirs(root: Path) -> list[Path]:
 def check_structure(root: Path, problems: list[str]) -> None:
     for example in example_dirs(root):
         rel = example.relative_to(root)
-        if re.match(r"^[0-9]{2}-", example.name):
+        if re.match(r"^[0-9]+-", example.name):
             problems.append(
                 f"{rel}: example directory must use a descriptive name without a numeric prefix"
             )
+
+        readme = example / "README.md"
+        if readme.is_file():
+            in_fence = False
+            for lineno, line in enumerate(readme.read_text().splitlines(), start=1):
+                if line.lstrip().startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if not in_fence and re.match(r"^#\s+[0-9]+:", line):
+                    problems.append(
+                        f"{readme.relative_to(root)}:{lineno}: example README H1 must not have a numeric prefix"
+                    )
 
         runners = {p.stem for p in (example / "runners").glob("*.yaml")}
         has_agents = (example / "agents").is_dir()
@@ -107,6 +135,17 @@ def check_structure(root: Path, problems: list[str]) -> None:
                 f"{rel}: cannot combine agents/ and workers/ in the same factory definition"
             )
             continue
+
+        if example.name in BLUEPRINT_EXAMPLES:
+            factory_yaml = example / "factory.yaml"
+            if not re.search(r"^blueprint:", factory_yaml.read_text(), re.M):
+                problems.append(
+                    f"{factory_yaml.relative_to(root)}: blueprint example must declare a top-level blueprint: block"
+                )
+            if not has_workers:
+                problems.append(
+                    f"{rel}: blueprint example must use workers/ rather than legacy agents/"
+                )
 
         if has_workers:
             worker_root, worker_file = example / "workers", "worker.md"

@@ -191,6 +191,39 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("numeric prefix", result.stdout)
 
+    def test_numeric_prefix_readme_h1_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = write_clean_example(root)
+            (example / "README.md").write_text("# 01: Numbered heading\n")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("README.md:1", result.stdout)
+            self.assertIn("numeric prefix", result.stdout)
+
+    def test_blueprint_example_missing_blueprint_block_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_workers_example(root).rename(
+                root / "examples" / "blueprint-linear"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("blueprint:", result.stdout)
+
+    def test_blueprint_example_using_legacy_agents_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = write_clean_example(root).rename(
+                root / "examples" / "blueprint-linear"
+            )
+            (example / "factory.yaml").write_text(
+                FACTORY + "blueprint:\n  start: implement\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("workers/", result.stdout)
+
     def test_github_snapshot_exemption_is_limited_to_exact_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

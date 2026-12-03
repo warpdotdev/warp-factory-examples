@@ -1,4 +1,4 @@
-# 00: Warp's default agents
+# Warp's default agents
 
 This example contains editable configuration files for the five default
 agents Warp creates for a new factory. The descriptions, models, and prompts

@@ -1,4 +1,4 @@
-# 12: GitHub assigned issue
+# GitHub assigned issue
 
 Assign a labeled GitHub issue to the factory to request one bounded change.
 The result is a pull request linked on the issue. A human reviews and merges.
@@ -275,3 +275,6 @@ enabled, an issue carrying both labels that neither route should handle.
 List manual access steps separately; do not grant extra permissions or
 apply the definition without my approval.
 ```
+
+For triage, committed-spec approval, and independent review of revisions, see
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

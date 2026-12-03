@@ -1,4 +1,4 @@
-# 01: Single-repo quickstart
+# Single-repo quickstart
 
 This example is the smallest factory that does useful work. When a maintainer
 labels a GitHub issue `factory-ready`, the foreman routes it to an
@@ -69,3 +69,6 @@ After setup, Warp syncs changes pushed to the configured branch once the
 2. Set `alias` to the handle that people use to @-mention the foreman.
 3. Replace the runner's `dockerImage` with an image for your stack.
 4. Optionally, change `agentDefaults.model` to any Warp Agent model ID.
+
+For triage, committed-spec approval, and independent review of revisions, see
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

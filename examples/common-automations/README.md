@@ -1,4 +1,4 @@
-# 06: Common automations
+# Common automations
 
 This example is a factory with one maintenance agent that starts work without
 waiting for a human request. CI failures, schedules, pushes, and Slack

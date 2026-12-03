@@ -1,4 +1,4 @@
-# 10: Linear to pull request
+# Linear to pull request
 
 Delegate a Linear issue to Warp, or mention the app in an issue comment, to
 request a pull request. This example accepts agent sessions from one team,
@@ -249,3 +249,6 @@ the issue's agent session and on the pull request. Explain Warp's automatic
 claim-time workflow transition; the foreman should make no additional
 transition and must not merge.
 ```
+
+For triage, committed-spec approval, and independent review of revisions, see
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).
