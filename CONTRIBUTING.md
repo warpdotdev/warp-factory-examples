@@ -77,10 +77,12 @@ Check the repository conventions:
 python3 scripts/check_conventions.py
 ```
 
-This checks the ground rules a script can check: runner references, scorer
-worker/agent names, one foreman per example, `examples/` links, and the
-terminology rules. Prose that must name a banned term can fence itself off
-with `<!-- terminology-allow-begin -->` / `<!-- terminology-allow-end -->`.
+This checks the ground rules a script can check: unnumbered example
+directories and README headings, runner references, scorer worker/agent
+names, one foreman per example, `blueprint:` and `workers/` declarations on
+blueprint examples, `examples/` links, and the terminology rules. Prose that
+must name a banned term can fence itself off with
+`<!-- terminology-allow-begin -->` / `<!-- terminology-allow-end -->`.
 
 CI runs both checks on every PR. CI also fails when the server's schema
 version moves past `v1alpha1`; that means the examples need a version-bump

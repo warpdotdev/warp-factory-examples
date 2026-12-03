@@ -1,4 +1,4 @@
-# 08: Slack to pull request
+# Slack to pull request
 
 Mention the factory in one Slack channel to request a code change. Progress,
 questions, and the pull request link stay in the same thread. A human reviews
@@ -233,3 +233,6 @@ definition and open a pull request without applying it.
 List what I still have to do by hand: connect Slack to the factory, invite
 the app to the channel, and have each requester link their Slack account.
 ```
+
+For triage, committed-spec approval, and independent review of revisions, see
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

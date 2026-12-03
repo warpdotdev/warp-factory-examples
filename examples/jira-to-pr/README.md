@@ -1,4 +1,4 @@
-# 11: Jira to pull request
+# Jira to pull request
 
 Assign or mention Warp on a Jira Cloud work item to request a code change.
 Progress appears in the agent session, and the result is linked on the work
@@ -222,3 +222,6 @@ Give me matching-project, unmatched-project, and session-reply trials, and
 check for overlapping handlers. Do not register the factory or change
 anything in Jira without asking me first.
 ```
+
+For triage, committed-spec approval, and independent review of revisions, see
+[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

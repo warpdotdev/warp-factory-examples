@@ -1,4 +1,4 @@
-# 05: UI verification
+# UI verification
 
 This example is a single-agent factory that checks UI behavior in a browser.
 When you label a pull request `needs-ui-check`, the agent runs the app,

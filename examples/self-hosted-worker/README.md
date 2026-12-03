@@ -1,4 +1,4 @@
-# 07: Self-hosted worker
+# Self-hosted worker
 
 This example adapts the quickstart factory to use a managed self-hosted
 worker. Warp coordinates the factory. The worker checks out repositories,
