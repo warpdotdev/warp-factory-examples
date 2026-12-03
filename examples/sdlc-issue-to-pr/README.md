@@ -4,8 +4,8 @@ Route requests from Slack, Linear, and GitHub through triage, specification
 when needed, implementation, and independent review. The foreman returns the
 pull requests and check results in the original conversation. A person merges.
 
-The Blueprint in `factory.yaml` defines the workflow. The files under `workers/`
-configure the default roles and an additional agent for iOS work.
+The blueprint in `factory.yaml` defines the workflow. The files under `workers/`
+configure the default roles and an additional worker for iOS work.
 For the historical default-agent snapshot, see
 [`warp-default-agents`](../warp-default-agents).
 
@@ -21,11 +21,11 @@ successful completion.
 
 ## What this example shows
 
-- All five default agents (`FOREMAN`, `TRIAGE`, `SPEC`, `IMPLEMENT`, and
-  `REVIEW`) appear, along with a `CUSTOM` agent for work the default agents
-  don't cover. The `triage` and `reviewer` agents override the default
-  `model`. The reviewer uses a different model than the implementer.
-- Three runners differ by size, image, and operating system, and each agent
+- All five default agent roles (`FOREMAN`, `TRIAGE`, `SPEC`, `IMPLEMENT`, and
+  `REVIEW`) appear under `workers/`, along with a `CUSTOM` worker for work the
+  default agents don't cover. The `triage` and `reviewer` workers override the
+  default `model`. The reviewer uses a different model than the implementer.
+- Three runners differ by size, image, and operating system, and each worker
   can select the one that suits its stage. See
   [Runner configuration](#runner-configuration).
 - Requests come in from Slack, Linear, and GitHub, and a follow-up automation
@@ -33,8 +33,8 @@ successful completion.
   each automation's trigger.
 - The `integrations` list declares `slack` and `linear`, and the factory
   covers multiple repositories.
-- Skills under `skills/` are available to every agent. Skills under
-  `workers/<name>/skills/` are available only to that agent.
+- Skills under `skills/` are available to every worker. Skills under
+  `workers/<name>/skills/` are available only to that worker.
 
 ## Directory structure
 
@@ -62,27 +62,27 @@ scorers/
   task-compliance/       scores implementer runs, selfImprovement on
   review-quality/        scores reviewer runs
 skills/
-  repository-conventions/SKILL.md   shared by every agent
+  repository-conventions/SKILL.md   shared by every worker
 ```
 
 ## Runner configuration
 
-Each agent chooses its own compute. This factory uses three runners because
+Each worker chooses its own compute. This factory uses three runners because
 its stages have different needs:
 
 - `linux-standard` (4 vCPU / 8 GB, `ubuntu:24.04`) is the `workerDefaults`
-  runner, which the foreman, triage, spec, and review agents inherit. These
+  runner, which the foreman, triage, spec, and review workers inherit. These
   stages read code and write prose.
 - `linux-build` (8 vCPU / 16 GB, `golang:1.24-bookworm`) runs implementation,
   which compiles code and runs tests. The image provides the toolchain, so use
   `setupCommands` only for what the image lacks, and write them defensively.
   A setup command that exits non-zero fails the whole sandbox.
 - `macos-build` (6 vCPU / 14 GB, `macos/aarch64`) runs the `mobile-build`
-  agent. macOS sandboxes are virtual machines, not containers, so this runner
+  worker. macOS sandboxes are virtual machines, not containers, so this runner
   declares no `dockerImage`. It takes an optional `mac.version` instead and
   accepts only a fixed set of shapes. macOS is `aarch64`-only.
 
-Linux shapes must be powers of two. A runner named by an agent overrides the
+Linux shapes must be powers of two. A runner named by a worker overrides the
 runner in `workerDefaults`.
 
 ## How GitHub intake is routed
@@ -110,7 +110,7 @@ filter with a label filter:
   so later mentions and assignments keep matching.
 
 The closed-or-merged follow-up automation watches `acme/api-service`,
-`acme/webapp`, and `acme/ios-app`. The `mobile-build` agent's pull requests
+`acme/webapp`, and `acme/ios-app`. The `mobile-build` worker's pull requests
 land in `acme/ios-app` and need the same follow-up when they are closed or
 merged. The same routing label limits the automation to factory pull requests
 instead of every merge in the repository.

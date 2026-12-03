@@ -6,7 +6,7 @@ provider first, then consumer. The merges are not atomic. One-repository
 work produces one pull request with evidence of compatibility with the
 unchanged repository. A human controls every merge.
 
-The Blueprint in `factory.yaml` routes `scope` → `implement` → `review`.
+The blueprint in `factory.yaml` routes `scope` → `implement` → `review`.
 It runs one advisory contract review per work item. Actionable findings go
 through `correct` on the existing implementation conversation and PRs, then
 `handoff` without a second review. With no actionable findings, review goes
@@ -94,7 +94,7 @@ Filter keys combine with AND, so the event reaches the foreman only when the
 `factory-ready` label is added to an issue in one of those two repositories.
 GitHub labels are per repository, so the label has to exist in both.
 
-Everything else is dropped before any agent runs: a `factory-ready` label on
+Everything else is dropped before any worker runs: a `factory-ready` label on
 an issue in a third repository, any other label on these issues, and a
 `factory-ready` label on a pull request (`issue_labeled` is issues only,
 while pull request labels are `pull_request_labeled`). The default
@@ -143,7 +143,7 @@ stops.
 2. Replace `acme/api-service` (provider) and `acme/webapp` (consumer) with
    repositories your Warp team's GitHub installation can reach. They appear
    in `factory.yaml`, `automations/issue-labeled/automation.md`,
-   the Blueprint prompts, `runners/linux-services.yaml`, `workers/foreman/worker.md`,
+   the blueprint prompts, `runners/linux-services.yaml`, `workers/foreman/worker.md`,
    `workers/implementer/worker.md`, and `workers/reviewer/worker.md`. Keep the
    roles distinct. The provider owns the contract.
 3. Replace the prefetch commands in `runners/linux-services.yaml`.
@@ -171,7 +171,7 @@ python3 scripts/check_conventions.py
 ```
 
 The validator checks that the definition parses. It does not prove the
-runner image, commands, or repositories exist, or that the agents follow
+runner image, commands, or repositories exist, or that the workers follow
 the contract-check and merge-order instructions. Check those prerequisites
 and behaviors with real runs.
 

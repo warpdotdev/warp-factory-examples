@@ -25,15 +25,16 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   foreman routes labeled GitHub issues to an implementation agent, which
   opens a pull request with the changes.
 - [`examples/sdlc-issue-to-pr`](examples/sdlc-issue-to-pr):
-  Take requests from Slack, Linear, and GitHub through triage,
-  specification, implementation, and review to produce pull requests for
-  human review. This example extends the default agents with a custom agent
-  and shows how to configure models, compute resources, skills, and automated
-  scoring.
+  Blueprint using `workers/` that takes requests from Slack, Linear, and GitHub
+  through triage, specification, implementation, and review to produce pull
+  requests for human review. This example extends the default roles with a
+  custom worker and shows how to configure models, compute resources, skills,
+  and automated scoring.
 - [`examples/multi-harness`](examples/multi-harness):
-  Coordinate work with the Warp Agent harness, implement changes with
-  Claude Code, and review them with Codex. This example also shows how to
-  authenticate third-party harnesses with managed secrets.
+  Blueprint using `workers/` that coordinates work with the Warp Agent harness,
+  implements changes with Claude Code, and reviews them with Codex. This
+  example also shows how to authenticate third-party harnesses with managed
+  secrets.
 - [`examples/code-review-only`](examples/code-review-only):
   Review newly opened pull requests and post findings for a human to
   consider. A single agent serves as both the foreman and reviewer.
@@ -81,18 +82,19 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   a person chooses customers, the internal incident channel, or cancellation
   before writing an incident update.
 - [`examples/monorepo-product`](examples/monorepo-product):
-  Scope a factory to one product in a monorepo and verify changes across
-  affected packages. Changes to shared packages require a draft pull request
-  and review from their owners.
+  Blueprint using `workers/` that scopes a factory to one product in a monorepo
+  and verifies changes across affected packages. Changes to shared packages
+  require a draft pull request and review from their owners.
 - [`examples/related-services`](examples/related-services):
-  Coordinate changes across an API and its consumer. The factory checks
-  contract compatibility and opens one pull request per changed repository,
-  with a provider-first merge order when both repositories change.
+  Blueprint using `workers/` that coordinates changes across an API and its
+  consumer. The factory checks contract compatibility and opens one pull
+  request per changed repository, with a provider-first merge order when both
+  repositories change.
 - [`examples/product-change-implementation`](examples/product-change-implementation):
-  Take a small product change through specification, human approval,
-  implementation, and review on the same pull request. An illustrative
-  walkthrough shows the expected outputs and how to compare configuration
-  changes in separate trials.
+  Blueprint using `workers/` that takes a small product change through
+  specification, human approval, implementation, and review on the same pull
+  request. An illustrative walkthrough shows the expected outputs and how to
+  compare configuration changes in separate trials.
 
 ## Use an example
 

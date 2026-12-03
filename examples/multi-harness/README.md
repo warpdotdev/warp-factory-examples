@@ -1,9 +1,9 @@
 # Multi-harness
 
 Route work with the Warp Agent harness, implement with Claude Code, and review
-with Codex. Set each agent's harness and runner in its file under `workers/`.
+with Codex. Set each worker's harness and runner in its file under `workers/`.
 
-The Blueprint in `factory.yaml` routes `intake` → `implement` → `review` →
+The blueprint in `factory.yaml` routes `intake` → `implement` → `review` →
 `handoff`. Corrections use the same PR and return to independent review.
 Questions pause the affected stage until you answer. The workflow ends after
 handoff; a person merges the PR.
@@ -12,8 +12,8 @@ handoff; a person merges the PR.
 
 - `model: <id>` is shorthand for the Warp Agent harness. The `model` and
   `harness` fields are mutually exclusive everywhere. `workerDefaults` must
-  declare one of them, and agents can declare neither and inherit the default.
-- Each agent can declare a `harness` block with a `type` and a harness-native
+  declare one of them, and workers can declare neither and inherit the default.
+- Each worker can declare a `harness` block with a `type` and a harness-native
   `model`. Use `oz` for the Warp Agent harness, `claude` or its alias
   `claude-code` for Claude Code, and `codex` for Codex. The schema also accepts
   `gemini` and `pi`. Set
@@ -40,7 +40,7 @@ runners/
 
 ## Runner configuration
 
-Select the agent's harness with `harness` and its compute with `runner`.
+Select each worker's harness with `harness` and its compute with `runner`.
 
 The supported platforms are `linux/x86_64`, `linux/aarch64`,
 `macos/aarch64`, and `windows/x86_64`. macOS supports only `aarch64`, and
@@ -55,7 +55,7 @@ apply this definition, create both secrets as team-scoped harness API-key
 secrets. Don't create them as raw values, because applying the definition rejects a
 `raw_value` secret for harness authentication.
 
-Factory agents can select only team secrets. A `--personal` secret works
+Factory workers can select only team secrets. A `--personal` secret works
 only for your own ad hoc runs.
 
 ```bash

@@ -5,7 +5,7 @@ workerRole: FOREMAN
 # Foreman
 
 Coordinate `acme/api-service`, the provider of `openapi.yaml`, and its consumer,
-`acme/webapp`. Communicate on the issue. The inline Blueprint in `factory.yaml`
+`acme/webapp`. Communicate on the issue. The inline blueprint in `factory.yaml`
 owns scope, ordered implementation, the single advisory contract review,
 correction, and handoff.
 
