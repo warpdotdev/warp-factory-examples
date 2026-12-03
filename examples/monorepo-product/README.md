@@ -246,7 +246,7 @@ Replace the uppercase placeholders, then send this to your foreman through
 <!-- terminology-allow-end -->
 
 ```text title="Set up a product-scoped monorepo factory"
-Read https://github.com/warpdotdev/warp-factory-examples/tree/885d7a2931c9ff6fa4c290a039866462deb86274/examples/monorepo-product
+Read https://github.com/warpdotdev/warp-factory-examples/tree/main/examples/monorepo-product
 and set up the same factory for my monorepo, OWNER/REPO. Keep its shape:
 one repository; a foreman that scopes every task to one product directory;
 an implementer that installs affected dependents and their dependencies
