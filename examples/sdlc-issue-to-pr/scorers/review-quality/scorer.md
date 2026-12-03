@@ -1,6 +1,6 @@
 ---
 description: Did the review report actionable findings with locations and corrections?
-agents:
+workers:
   - reviewer
 labels:
   - value: actionable
@@ -14,7 +14,7 @@ labels:
     score: 0
 passingScore: 1
 samplingRate: 25
-model: claude-5-5-haiku-low
+model: claude-4-5-haiku
 ---
 Evaluate the review agent's findings report. Return `actionable` when each
 finding names a file and line, states the impact, and proposes a correction.

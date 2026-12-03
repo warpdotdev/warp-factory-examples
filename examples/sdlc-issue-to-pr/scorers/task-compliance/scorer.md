@@ -1,6 +1,6 @@
 ---
 description: Did the run deliver what the work item asked for, and only that?
-agents:
+workers:
   - implementer
 labels:
   - value: compliant
@@ -14,7 +14,7 @@ labels:
     score: 0
 passingScore: 1
 samplingRate: 25
-model: claude-5-5-haiku-low
+model: claude-4-5-haiku
 selfImprovement: true
 ---
 Compare the pull request against the work item assigned to the run.

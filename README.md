@@ -69,6 +69,17 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   Start work by assigning a labeled GitHub issue to the factory. The foreman
   checks the request's scope and returns a linked pull request for human
   review. This example also explains when to use assignment instead of labels.
+- [`examples/blueprint-linear`](examples/blueprint-linear):
+  Minimal two-stage blueprint using `workers/` that extracts incident notes
+  into a structured handoff unconditionally (`extract` to `handoff`).
+- [`examples/blueprint-revision-loop`](examples/blueprint-revision-loop):
+  Blueprint using `workers/` with conditional entry and a same-worker
+  self-check loop (not independent review) that drafts and checks a release
+  note until it meets the request.
+- [`examples/blueprint-human-gate`](examples/blueprint-human-gate):
+  Blueprint using `workers/` that pauses at a human `audience-choice` gate so
+  a person chooses customers, the internal incident channel, or cancellation
+  before writing an incident update.
 - [`examples/monorepo-product`](examples/monorepo-product):
   Scope a factory to one product in a monorepo and verify changes across
   affected packages. Changes to shared packages require a draft pull request
@@ -107,16 +118,20 @@ python3 scripts/validate_factory_files.py examples/single-repo-quickstart
 
 ## Layout rules
 
-- A resource's name is its path: `agents/<name>/agent.md`,
-  `automations/<name>/automation.md`, `runners/<name>.yaml`,
-  `scorers/<name>/scorer.md`. Renaming a resource means moving the file.
-- Exactly one agent per factory declares `agentType: FOREMAN` (alias `MAIN`).
+- A resource's name is its path: `workers/<name>/worker.md` (or legacy
+  `agents/<name>/agent.md`), `automations/<name>/automation.md`,
+  `runners/<name>.yaml`, `scorers/<name>/scorer.md`. Renaming a resource means
+  moving the file. Do not combine `workers/` and `agents/` in the same factory.
+- Exactly one worker per factory declares `workerRole: FOREMAN` (legacy alias
+  `agentType: FOREMAN` / `MAIN`).
 - `model` (shorthand for the Warp Agent harness) and `harness` are mutually
-  exclusive everywhere; `agentDefaults` must declare exactly one of them.
-- Declaring `secrets` or `mcpServers` on an agent or automation replaces the
+  exclusive everywhere; `workerDefaults` (or `agentDefaults`) must declare
+  exactly one of them.
+- Declaring `secrets` or `mcpServers` on a worker or automation replaces the
   inherited list; it does not merge.
-- Skills under `skills/` are available to every agent in the factory. Skills
-  under `agents/<name>/skills/` are available only to that agent.
+- Skills under `skills/` are available to every worker in the factory. Skills
+  under `workers/<name>/skills/` (or `agents/<name>/skills/`) are available
+  only to that worker.
 
 ## License
 
