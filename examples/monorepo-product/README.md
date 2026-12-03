@@ -7,7 +7,7 @@ their owners. A person on the owning team marks the PR ready. A person merges.
 This extends [`single-repo-quickstart`](../single-repo-quickstart) with
 shared-impact review.
 
-The Blueprint in `factory.yaml` routes `scope` → `implement` → `review`
+The blueprint in `factory.yaml` routes `scope` → `implement` → `review`
 → `handoff`. The foreman declines out-of-scope work without creating a branch.
 Corrections reuse the PR and return to independent review. Configure worker
 execution in `workers/` and repository checks in the ownership skill.
@@ -18,7 +18,7 @@ execution in `workers/` and repository checks in the ownership skill.
   to one of them by prompt and by label, not by repository.
 - The runner initially installs the product's workspace
   and its dependencies, not the whole monorepo, with setup commands written
-  so a failure is a warning the agent can read rather than a failed sandbox.
+  so a failure is a warning the worker can read rather than a failed sandbox.
 - Before checking a shared edit, the implementer
   installs the whole workspace to prepare other affected products and their
   dependencies, then runs tests and typechecks for changed packages and
@@ -27,7 +27,7 @@ execution in `workers/` and repository checks in the ownership skill.
   draft with review requested from the owning team, looked up in
   `CODEOWNERS` with a fallback named in a shared skill.
 - A factory-wide skill (`skills/`) holds the repository-specific values
-  so the three agent prompts stay short.
+  so the three worker prompts stay short.
 
 The label and prompts define the product scope. They do not enforce
 filesystem isolation.
@@ -45,7 +45,7 @@ automations/
 runners/
   linux-web.yaml          4 vCPU / 8 GB, node:22-bookworm, initial install scoped to apps/web
 skills/
-  monorepo-ownership/SKILL.md   scope, owners, commands, escalation rule; read by every agent
+  monorepo-ownership/SKILL.md   scope, owners, commands, escalation rule; read by every worker
 ```
 
 ## How intake is routed
@@ -100,7 +100,7 @@ who to ask. The skill's fallback team covers a path with no `CODEOWNERS` line.
 
 ## Runner configuration
 
-All three agents share the `linux-web` runner. Its setup commands install
+All three workers share the `linux-web` runner. Its setup commands install
 only the product and its dependencies initially.
 
 - `sudo corepack enable` turns on the pnpm version the repository pins in
@@ -119,7 +119,7 @@ failure of this expanded install or skip a dependent's checks. Installing
 and checking another product does not permit editing it.
 
 Both runner setup commands end in `|| echo "Warning: ..." >&2`. A nonzero
-exit status stops setup before the agent starts. The warning lets the
+exit status stops setup before the worker starts. The warning lets the
 implementer retry the install using the skill's commands.
 Every setup command starts from `/workspace`, which is why the install
 changes into `/workspace/monorepo` first.
@@ -140,7 +140,7 @@ on the sandbox to add tools the image lacks.
    `skills/monorepo-ownership/SKILL.md`.
 4. Replace the product directory `apps/web` and the shared-package glob
    `packages/*` wherever they appear: `skills/monorepo-ownership/SKILL.md`,
-   the Blueprint prompts, the three `workers/*/worker.md` prompts,
+   the blueprint prompts, the three `workers/*/worker.md` prompts,
    `runners/linux-web.yaml`, and the automation body.
 5. Create the label `factory-ready:web` in the repository, or rename it in
    `automations/web-issue-labeled/automation.md` (filter and body). The
@@ -174,7 +174,7 @@ python3 scripts/check_conventions.py
 
 The validator checks the definition against Warp's schema. It does not
 check that the install succeeds, that `acme/platform` exists, or that the
-agents follow the prompts. Registration and real runs are needed to check
+workers follow the prompts. Registration and real runs are needed to check
 those prerequisites and behaviors.
 
 ## Test the factory

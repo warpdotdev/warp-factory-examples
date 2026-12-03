@@ -3,7 +3,11 @@
 ## Ground rules for examples
 
 - Each example is a complete, independently registerable factory root: one
-  `factory.yaml`, at least one agent, exactly one `FOREMAN`.
+  `factory.yaml`, at least one worker under `workers/` (or legacy `agents/`),
+  and exactly one `FOREMAN` (`workerRole: FOREMAN`, or legacy
+  `agentType: FOREMAN` / `MAIN`). Do not combine `workers/` and `agents/` in
+  the same factory. Examples that define multi-stage routing or human gates
+  declare an inline `blueprint` in `factory.yaml`.
 - Every example must pass `scripts/validate_factory_files.py`. The validator
   defers state-dependent checks (model IDs, secret names, environment IDs,
   runner availability, integration availability) to the apply path, so
@@ -39,6 +43,10 @@
     the workflows a customer configures, not a team of agents. Verbatim product
     strings are quoted as they ship even when they break the rule (the
     setup wizard renders "<Factory name> Foreman Agent").
+  - **Factory Blueprints** is the feature name; use lowercase `blueprint` or
+    `blueprints` for individual definitions once context is clear.
+  - **Factory Workers** is the feature name; use lowercase `worker` or
+    `workers` when describing files under `workers/` and `workerDefaults`.
   - Files copied verbatim from elsewhere are exempt; see below.
 <!-- terminology-allow-end -->
 
@@ -70,7 +78,7 @@ python3 scripts/check_conventions.py
 ```
 
 This checks the ground rules a script can check: runner references, scorer
-agent names, one foreman per example, `examples/` links, and the
+worker/agent names, one foreman per example, `examples/` links, and the
 terminology rules. Prose that must name a banned term can fence itself off
 with `<!-- terminology-allow-begin -->` / `<!-- terminology-allow-end -->`.
 

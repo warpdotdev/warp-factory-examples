@@ -1,6 +1,6 @@
 # Product-change implementation
 
-Use a Blueprint to specify and implement one small change on the same draft
+Use a blueprint to specify and implement one small change on the same draft
 PR. Edit the spec file on the PR branch, then approve its current committed
 revision in the original issue. A separate reviewer checks each revised head.
 A person decides readiness and merge.
@@ -29,7 +29,7 @@ baseline. For triage, optional mobile work, and other intake sources, see
 ## Directory structure
 
 ```text
-factory.yaml                       inline Blueprint, acme/webapp, alias Webapp
+factory.yaml                       inline blueprint, acme/webapp, alias Webapp
 workers/
   foreman/worker.md                 FOREMAN, communication and role boundaries
   spec/worker.md                    SPEC, writes the committed spec
@@ -91,7 +91,7 @@ an open spec PR links that PR instead of creating a duplicate.
 
 ## Runner configuration
 
-All four agents share `linux-node`, which uses `node:22-bookworm-slim`
+All four workers share `linux-node`, which uses `node:22-bookworm-slim`
 with 4 vCPU and 8 GB of memory. The implementer and reviewer use the
 repository's documented lint, typecheck, and test commands.
 
@@ -124,7 +124,7 @@ python3 scripts/check_conventions.py
 
 The validator checks the definition's syntax and the trigger and filter
 keys against Warp's parser. It cannot check that the labels exist, that the
-GitHub installation reaches the repository, or that the agents follow the
+GitHub installation reaches the repository, or that the workers follow the
 approval and restart instructions. Check those prerequisites and behaviors
 with real runs.
 
@@ -171,13 +171,13 @@ Acceptance:
 ```
 
 The issue does not say how long "briefly" lasts, what happens when copying
-fails, or where confirmation appears. The spec agent proposes these details
+fails, or where confirmation appears. The spec worker proposes these details
 for a person to approve before implementation.
 
 #### The draft spec pull request
 
 The foreman's scope check passes (one repository, one pull request,
-user-visible). The spec agent reads `ShareDialog.tsx`, its tests, and
+user-visible). The spec worker reads `ShareDialog.tsx`, its tests, and
 `InviteDialog.tsx`, then opens draft pull request #131,
 `Spec: Add a "Copy link" button to the share dialog (#128)`, on branch
 `factory/128-copy-link-button`, with a single commit that adds one file,
@@ -390,8 +390,8 @@ to tuning.
 2. Adjust the implementer model using the `model:` line in
    `workers/implementer/worker.md`, currently `auto-genius`. Compare `auto`,
    `auto-efficient`, or another supported Warp Agent model on simple changes.
-   Change this agent's model, not `workerDefaults.model`, which affects every
-   agent inheriting it. Compare candidates on the same task with
+   Change this worker's model, not `workerDefaults.model`, which affects every
+   worker inheriting it. Compare candidates on the same task with
    [benchmarks](https://docs.warp.dev/factories/benchmarks/) before
    adopting one.
 3. Adjust reviewer strictness in the "Strictness" section of
@@ -403,7 +403,7 @@ to tuning.
 
 Each stage is a separate run on the factory's
 [Runs page](https://docs.warp.dev/factories/factory-dashboard/#inspect-runs).
-Compare its duration and cost per agent after a change.
+Compare its duration and cost per worker after a change.
 
 ## Set up with an agent
 
@@ -414,7 +414,7 @@ coding agent connected through [MCP](https://docs.warp.dev/factories/factory-mcp
 Copy `examples/product-change-implementation` from `warpdotdev/warp-factory-examples`,
 including factory.yaml, workers/, both automations, and runners/.
 Use OWNER/REPO as the work repository and DEFINITION_PATH for the definition.
-Replace acme/webapp in the repository entry, Blueprint intake, and automation
+Replace acme/webapp in the repository entry, blueprint intake, and automation
 filters. Set alias to ALIAS and the mention label to factory:ALIAS.
 Use RUNNER_IMAGE with Git and my toolchain. My checks are CHECK_COMMANDS.
 Keep the native spec-review gate, editable committed spec, explicit approval

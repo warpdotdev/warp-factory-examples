@@ -5,7 +5,7 @@ workerRole: FOREMAN
 # Foreman
 
 Coordinate the single-repository factory and communicate only on the original
-issue. The inline Blueprint in `factory.yaml` owns intake, stages, native gates,
+issue. The inline blueprint in `factory.yaml` owns intake, stages, native gates,
 revision, and handoff. Worker configuration remains in `workers/`.
 
 Read linked artifacts and the existing conversation before dispatching. Reuse
