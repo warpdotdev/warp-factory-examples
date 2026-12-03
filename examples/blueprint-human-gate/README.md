@@ -6,13 +6,15 @@ Ask a person which audience needs an incident update before writing it:
 The gate and both stage procedures live in [`factory.yaml`](factory.yaml).
 [`workers/foreman/worker.md`](workers/foreman/worker.md) declares the foreman
 required by this complete factory root. The foreman runs both stages in its
-conversation. No worker library, automation, skill, runner, or repository
-checkout is needed.
+conversation. No additional workers, automations, skills, runners, or repository
+checkouts are needed.
 
 ## Customize the example
 
-- Confirm Blueprint availability and access for your team before attempting
-  to run this draft example. Application and execution remain unverified.
+<!-- terminology-allow-begin -->
+- Confirm Factory Blueprints access for your team before applying and running
+  this example.
+<!-- terminology-allow-end -->
 - Copy this directory into a definition repository you control. Follow the
   [repository setup instructions](../../README.md#use-an-example), including
   validation and application, before testing.
@@ -45,5 +47,4 @@ It must not write the update yet.
 Inspect the gate and stage history as well as the text. A gate asks for a
 decision; it does not publish the update or grant publishing permissions.
 If the task writes before an answer, check that the applied definition
-contains the gate and that the task started after application. Parser
-acceptance does not prove the pause or resumption.
+contains the gate and that the task started after application.

@@ -11,8 +11,10 @@ There are no automations, skills, runners, or attached repositories.
 
 ## Customize the example
 
-- Confirm Blueprint availability and access for your team before attempting
-  to run this draft example. Application and execution remain unverified.
+<!-- terminology-allow-begin -->
+- Confirm Factory Blueprints access for your team before applying and running
+  this example.
+<!-- terminology-allow-end -->
 - Copy this directory into a definition repository you control. Follow the
   [repository setup instructions](../../README.md#use-an-example), including
   validation and application, before testing.
@@ -38,4 +40,4 @@ conversation, not create a PR or publish a release.
 If a needed fact is unavailable, neither outgoing condition from `check`
 fits. Answer the foreman's question in the same task. If a correction loops,
 check whether the facts support it and whether `check` reports the remaining
-finding. Parser acceptance does not prove any of these paths executed.
+finding.

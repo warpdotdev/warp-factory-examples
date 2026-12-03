@@ -1,18 +1,20 @@
 # Two stages in order
 
-Turn incident notes into a handoff with a linear Blueprint:
+Turn incident notes into a handoff with a linear blueprint:
 `start → extract → handoff → end`.
 
 All procedures live in [`factory.yaml`](factory.yaml). The only other
 definition file, [`workers/foreman/worker.md`](workers/foreman/worker.md), declares
 the foreman required by this complete factory root. Both stages run in that
-foreman's conversation. There is no worker library, automation, skill, or
-runner to configure. The factory attaches no repositories.
+foreman's conversation. There are no additional workers, automations, skills, or
+runners to configure. The factory attaches no repositories.
 
 ## Customize the example
 
-- Confirm Blueprint availability and access for your team before attempting
-  to run this draft example. Application and execution remain unverified.
+<!-- terminology-allow-begin -->
+- Confirm Factory Blueprints access for your team before applying and running
+  this example.
+<!-- terminology-allow-end -->
 - Copy this directory into a definition repository you control. Follow the
   [repository setup instructions](../../README.md#use-an-example), including
   validation and application, before testing.
@@ -38,8 +40,7 @@ elsewhere.
 
 Change `extract.to` to change what follows extraction. Moving stage blocks
 within the YAML does not change their order. After applying a changed
-definition, use a new task to test it. Existing tasks keep their Blueprint.
+definition, use a new task to test it. Existing tasks keep their blueprint.
 
 If the order is wrong, check `blueprint.start.to` and `extract.to`, then
-confirm which applied revision the task used. Parser acceptance alone does
-not prove the sequence ran.
+confirm which applied revision the task used.
