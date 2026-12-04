@@ -92,6 +92,7 @@ BLUEPRINT_EXAMPLES = {
     "monorepo-product",
     "related-services",
     "product-change-implementation",
+    "pqc-migration",
 }
 
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
