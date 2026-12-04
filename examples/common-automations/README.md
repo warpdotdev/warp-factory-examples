@@ -17,8 +17,8 @@ request.
 
 ```
 factory.yaml
-agents/
-  maintainer/agent.md     FOREMAN, does whatever the trigger asks
+workers/
+  maintainer/worker.md     FOREMAN, does whatever the trigger asks
 automations/
   ci-failure-triage/          github/workflow_run_completed, failures on main
   weekly-dependency-audit/    schedule/cron_fired, Mondays 09:00 UTC
@@ -42,6 +42,6 @@ runners/
 7. Adjust the workflow filters in `ci-failure-triage`. The
    `workflow_run_completed` event also filters by `workflows` if you care only
    about specific ones.
-8. Optionally, split automations across agents as they grow. An automation's
-   `agent:` field routes to any declared agent, and each automation can also
+8. Optionally, split automations across workers as they grow. An automation's
+   `worker:` field routes to any declared worker, and each automation can also
    override `model` and `runner`.

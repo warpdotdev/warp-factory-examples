@@ -26,9 +26,9 @@ delegation.
 
 ```
 factory.yaml                integrations: jira; one repository
-agents/
-  foreman/agent.md          FOREMAN, accepts sessions, reports back to Jira
-  implementer/agent.md      IMPLEMENT, turns a work item into a PR
+workers/
+  foreman/worker.md          FOREMAN, accepts sessions, reports back to Jira
+  implementer/worker.md      IMPLEMENT, turns a work item into a PR
 automations/
   jira-agent-sessions/automation.md   jira/agent_session_created, project_keys: [YOURKEY]
 runners/
@@ -43,7 +43,7 @@ lists it among Atlassian's Rovo agents) before anyone can assign or mention
 it. Adding the `warp-agent` label starts a standalone cloud agent run, not
 a factory run.
 
-The automation declares no `agent:` field, so sessions go to the foreman.
+The automation declares no `worker:` field, so sessions go to the foreman.
 Its filter uses one key.
 
 - The `project_keys: [YOURKEY]` filter allows only sessions on work items in
@@ -115,7 +115,7 @@ setup procedure.
 8. Optionally narrow intake with `labels` as shown above.
 9. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack.
-10. Optionally, change `agentDefaults.model` to another Warp Agent model ID.
+10. Optionally, change `workerDefaults.model` to another Warp Agent model ID.
 
 If you want the foreman to move the work item, for example to "In Review"
 once the pull request is open, say so in the automation body. Jira

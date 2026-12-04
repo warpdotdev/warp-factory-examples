@@ -17,16 +17,16 @@ mentions.
   and plain replies there continue it.
 - The foreman prompt confirms the deliverable before work starts and asks
   one question instead of guessing.
-- Both agents share one runner and inherit `model` and `runner` from
-  `agentDefaults`.
+- Both workers share one runner and inherit `model` and `runner` from
+  `workerDefaults`.
 
 ## Directory structure
 
 ```
 factory.yaml                integrations: slack; one repository
-agents/
-  foreman/agent.md          FOREMAN, confirms in the thread, dispatches, reports the PR
-  implementer/agent.md      IMPLEMENT, turns the request into a PR
+workers/
+  foreman/worker.md          FOREMAN, confirms in the thread, dispatches, reports the PR
+  implementer/worker.md      IMPLEMENT, turns the request into a PR
 automations/
   slack-intake/automation.md   slack/app_mention, filtered to your-intake-channel
 runners/
@@ -122,7 +122,7 @@ setup procedure.
    Slack, written as `@Intake` below.
 8. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack.
-9. Optionally, change `agentDefaults.model` to another Warp Agent model ID.
+9. Optionally, change `workerDefaults.model` to another Warp Agent model ID.
 
 The [Slack integration
 docs](https://docs.warp.dev/factories/integrations/slack/) cover the install,

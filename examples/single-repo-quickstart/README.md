@@ -7,13 +7,13 @@ the pull request.
 
 ## What this example shows
 
-- A factory needs only `factory.yaml` and at least one agent. Exactly one
-  agent must be the foreman (`agentType: FOREMAN`, alias `MAIN`).
-- Resources are named by their paths. An agent's or automation's name is its
+- A factory needs only `factory.yaml` and at least one worker. Exactly one
+  worker must be the foreman (`workerRole: FOREMAN`, alias `MAIN`).
+- Resources are named by their paths. A worker's or automation's name is its
   directory name, and a runner's name is its file name, so none of them need a
   `name` field.
-- Both agents inherit `model` and `runner` from `agentDefaults` in
-  `factory.yaml`, so neither agent declares them.
+- Both workers inherit `model` and `runner` from `workerDefaults` in
+  `factory.yaml`, so neither worker declares them.
 - One automation starts work from an event. Its trigger names a provider and
   an event (GitHub's `issue_labeled`) and filters to issues labeled
   `factory-ready`.
@@ -24,9 +24,9 @@ the pull request.
 
 ```
 factory.yaml
-agents/
-  foreman/agent.md        FOREMAN, routes work and reports back
-  implementer/agent.md    IMPLEMENT, turns an issue into a PR
+workers/
+  foreman/worker.md        FOREMAN, routes work and reports back
+  implementer/worker.md    IMPLEMENT, turns an issue into a PR
 automations/
   issue-labeled/automation.md   github/issue_labeled, filtered to factory-ready
 runners/
@@ -68,7 +68,7 @@ After setup, Warp syncs changes pushed to the configured branch once the
    team's GitHub installation can access.
 2. Set `alias` to the handle that people use to @-mention the foreman.
 3. Replace the runner's `dockerImage` with an image for your stack.
-4. Optionally, change `agentDefaults.model` to any Warp Agent model ID.
+4. Optionally, change `workerDefaults.model` to any Warp Agent model ID.
 
 For triage, committed-spec approval, and independent review of revisions, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).
