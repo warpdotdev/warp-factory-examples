@@ -95,6 +95,11 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   specification, human approval, implementation, and review on the same pull
   request. An illustrative walkthrough shows the expected outputs and how to
   compare configuration changes in separate trials.
+- [`examples/pqc-migration`](examples/pqc-migration):
+  Blueprint using `workers/` that inventories cryptographic dependencies and
+  usage (TLS, key exchange, signing, and symmetric primitives), proposes a
+  phased post-quantum cryptography migration plan for human approval, and
+  demonstrates one small supported-library change routed through human review.
 
 ## Use an example
 
