@@ -13,8 +13,8 @@ point for a skill migration, not to bypass current runtime restrictions.
 
 ```text
 factory.yaml
-agents/
-  foreman/agent.md
+workers/
+  foreman/worker.md
 runners/
   linux-small.yaml
 skills/
@@ -56,7 +56,7 @@ requires managed MCP, update the skill before testing GitHub operations.
    credentials. Do not add tokens to these files or replace restricted
    runtime credentials. Keep this version for comparison only if legacy
    access is unavailable.
-6. Optionally, change `agentDefaults.model` to another Warp Agent model ID.
+6. Optionally, change `workerDefaults.model` to another Warp Agent model ID.
 
 ## Compare an update
 

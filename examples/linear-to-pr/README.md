@@ -25,9 +25,9 @@ A human reviews and merges.
 
 ```
 factory.yaml              integrations: linear; one repository
-agents/
-  foreman/agent.md        FOREMAN, acknowledges, dispatches, links the PR back
-  implementer/agent.md    IMPLEMENT, one issue → one PR
+workers/
+  foreman/worker.md        FOREMAN, acknowledges, dispatches, links the PR back
+  implementer/worker.md    IMPLEMENT, one issue → one PR
 automations/
   linear-delegation/automation.md   linear/agent_session_created, one team
 runners/
@@ -123,11 +123,11 @@ setup procedure.
    labels it "Foreman name".
 6. Replace `dockerImage` in `runners/linux-standard.yaml` with an image for
    your stack.
-7. Optionally, change `agentDefaults.model` to another Warp Agent model ID.
+7. Optionally, change `workerDefaults.model` to another Warp Agent model ID.
 
 The foreman makes no additional workflow transition after Warp's claim-time
 handling. To move the issue again when the pull request opens, add the
-transition to step 5 of `agents/foreman/agent.md` (for example, "set the issue
+transition to step 5 of `workers/foreman/worker.md` (for example, "set the issue
 to In Review"). That change is prompt policy. It does not disable the
 automatic claim-time transition.
 

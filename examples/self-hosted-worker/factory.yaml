@@ -8,7 +8,7 @@ alias: On-Prem
 repositories:
   - owner: acme
     name: api-service
-agentDefaults:
+workerDefaults:
   model: auto
   runner: linux-worker
   workerHost: factory-worker

@@ -16,10 +16,11 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
 
 ## The examples
 
-- [`examples/warp-default-agents`](examples/warp-default-agents):
-  Explore the five default agents Warp creates for every new factory,
-  including their prompts, descriptions, and models. Copy this example to
-  edit and version their configurations.
+- [`examples/warp-default-blueprint`](examples/warp-default-blueprint):
+  Explore Warp's shipped default blueprint (foreman, task worker, and
+  researcher) with its inline stage prompts, skills, automations, scorers, and
+  standard Linux runner. Copy this example to edit and version the default
+  configuration.
 - [`examples/single-repo-quickstart`](examples/single-repo-quickstart):
   Start with this example to set up a factory for a single repository. A
   foreman routes labeled GitHub issues to an implementation agent, which
@@ -95,6 +96,11 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   specification, human approval, implementation, and review on the same pull
   request. An illustrative walkthrough shows the expected outputs and how to
   compare configuration changes in separate trials.
+- [`examples/pqc-migration`](examples/pqc-migration):
+  Blueprint using `workers/` that inventories cryptographic dependencies and
+  usage (TLS, key exchange, signing, and symmetric primitives), proposes a
+  phased post-quantum cryptography migration plan for human approval, and
+  demonstrates one small supported-library change routed through human review.
 - [`examples/cve-remediation`](examples/cve-remediation):
   Blueprint using `workers/` that triages dependency scanner alerts, CVE IDs,
   Slack mentions, and weekly sweeps, opens a draft pull request with the

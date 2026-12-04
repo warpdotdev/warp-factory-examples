@@ -23,8 +23,8 @@ exercises the change, and posts evidence. When you label an issue
 
 ```
 factory.yaml
-agents/
-  verifier/agent.md       FOREMAN, runs the app and verifies visually
+workers/
+  verifier/worker.md       FOREMAN, runs the app and verifies visually
 automations/
   pr-needs-ui-check/automation.md   github/pull_request_labeled, needs-ui-check
   issue-needs-repro/automation.md   github/issue_labeled, needs-repro
