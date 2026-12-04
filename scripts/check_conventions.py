@@ -82,7 +82,6 @@ BLUEPRINT_EXAMPLES = {
     "related-services",
     "product-change-implementation",
     "cve-remediation",
-    "pqc-migration",
 }
 
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
