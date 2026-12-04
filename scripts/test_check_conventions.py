@@ -291,6 +291,37 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("README.md:4", result.stdout)
 
+    def test_specs_directory_is_excluded_from_example_link_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_example(root)
+            spec = root / "specs" / "historical" / "SPEC.md"
+            spec.parent.mkdir(parents=True)
+            spec.write_text("Historical reference to examples/warp-default-agents.\n")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_warp_default_blueprint_vendored_exemption_keeps_readme_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = write_clean_workers_example(root).rename(
+                root / "examples" / "warp-default-blueprint"
+            )
+            (example / "factory.yaml").write_text(
+                FACTORY.replace("agentDefaults:", "workerDefaults:")
+                + "blueprint:\n  worker: foreman\n  # Each Factory uses this seed.\n"
+            )
+            skill = example / "skills" / "github" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("Each Factory uses this seeded skill.\n")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+            (example / "README.md").write_text("Each Factory must still be caught here.\n")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("examples/warp-default-blueprint/README.md:1", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

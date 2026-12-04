@@ -6,8 +6,8 @@ pull requests and check results in the original conversation. A person merges.
 
 The blueprint in `factory.yaml` defines the workflow. The files under `workers/`
 configure the default roles and an additional worker for iOS work.
-For the historical default-agent snapshot, see
-[`warp-default-agents`](../warp-default-agents).
+For Warp's shipped default blueprint snapshot, see
+[`warp-default-blueprint`](../warp-default-blueprint).
 
 The stages are `intake`, `triage`, `spec`, `implement`, `mobile-build`,
 `review`, `handoff`, and `completion`. Planning takes priority when explicitly
