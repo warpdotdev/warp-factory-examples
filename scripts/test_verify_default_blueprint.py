@@ -542,6 +542,26 @@ class VerifyDefaultBlueprintTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn("blueprint.stages.work.stages.implement.prompt", result.stdout)
 
+    def test_missing_spec_approval_gate_fails(self):
+        with tempfile.TemporaryDirectory() as ws, tempfile.TemporaryDirectory() as ex:
+            ws_root, ex_root = Path(ws), Path(ex) / "bp"
+            sha = write_warp_server_fixture(ws_root)
+            write_matching_example(ex_root)
+            fy = ex_root / "factory.yaml"
+            approval_block = (
+                "            approval:\n"
+                '              when: "Spec committed."\n'
+                '              prompt: "Ask approval."\n'
+                '              outputs: "approved or declined."\n'
+            )
+            content = fy.read_text()
+            self.assertIn(approval_block, content)
+            fy.write_text(content.replace(approval_block, "", 1))
+            result = run_script("--warp-server", str(ws_root), "--example", str(ex_root), "--ref", sha)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("DIVERGED", result.stdout)
+            self.assertIn("blueprint.stages.work.stages.spec.gates.approval", result.stdout)
+
     def test_diverged_skill_and_missing_exec_bit_fail(self):
         with tempfile.TemporaryDirectory() as ws, tempfile.TemporaryDirectory() as ex:
             ws_root, ex_root = Path(ws), Path(ex) / "bp"
