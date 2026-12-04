@@ -101,6 +101,11 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   usage (TLS, key exchange, signing, and symmetric primitives), proposes a
   phased post-quantum cryptography migration plan for human approval, and
   demonstrates one small supported-library change routed through human review.
+- [`examples/cve-remediation`](examples/cve-remediation):
+  Blueprint using `workers/` that triages dependency scanner alerts, CVE IDs,
+  Slack mentions, and weekly sweeps, opens a draft pull request with the
+  smallest supported upgrade plus test and rescan proof, and pauses at a human
+  gate when a fix requires a breaking upgrade or has no patched version.
 
 ## Use an example
 
