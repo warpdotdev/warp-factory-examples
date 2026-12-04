@@ -23,9 +23,9 @@ This example replaces the readiness-label trigger in
 
 ```
 factory.yaml
-agents/
-  foreman/agent.md        FOREMAN, scope check, routes work, reports on the issue
-  implementer/agent.md    IMPLEMENT, issue → PR on factory/issue-<n>-<slug>
+workers/
+  foreman/worker.md        FOREMAN, scope check, routes work, reports on the issue
+  implementer/worker.md    IMPLEMENT, issue → PR on factory/issue-<n>-<slug>
 automations/
   issue-assigned/automation.md   github/issue_assigned; repos + assignees + labels
 runners/
@@ -155,7 +155,7 @@ setup procedure.
    attributed to that account.
 7. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack.
-8. Optionally, change `agentDefaults.model` to another Warp Agent model ID.
+8. Optionally, change `workerDefaults.model` to another Warp Agent model ID.
 
 ## Validate the example
 

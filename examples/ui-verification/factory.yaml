@@ -8,6 +8,6 @@ alias: Verifier
 repositories:
   - owner: acme
     name: webapp
-agentDefaults:
+workerDefaults:
   model: auto
   runner: linux-app

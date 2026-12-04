@@ -7,9 +7,9 @@ implement work.
 
 ## What this example shows
 
-- Every factory needs exactly one `FOREMAN` agent, so in a one-agent factory
-  that agent is the foreman and does the work itself.
-- Automations route to the foreman when they don't declare an `agent:` field.
+- Every factory needs exactly one `FOREMAN` worker, so in a one-worker factory
+  that worker is the foreman and does the work itself.
+- Automations route to the foreman when they don't declare a `worker:` field.
 - Two filters limit how many pull requests get reviewed. `base_branches`
   scopes reviews to the default branch, and the `wip` label lets authors opt
   out. The `pull_request_opened` event fires for drafts too, so the prompt
@@ -19,8 +19,8 @@ implement work.
 
 ```
 factory.yaml
-agents/
-  reviewer/agent.md       FOREMAN, reviews and posts findings
+workers/
+  reviewer/worker.md       FOREMAN, reviews and posts findings
 automations/
   pr-opened/automation.md   github/pull_request_opened, filtered to main
 runners/

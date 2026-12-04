@@ -7,8 +7,8 @@ infrastructure.
 
 ## What this example shows
 
-- `workerHost` on `agentDefaults` sends every run in this factory to the
-  worker named `factory-worker`. Any agent or automation can override
+- `workerHost` on `workerDefaults` sends every run in this factory to the
+  worker named `factory-worker`. Any worker or automation can override
   `workerHost` for its own runs.
 - The runner must match the worker backend's platform. This example uses the
   managed worker's Docker backend, which runs Linux containers on a
@@ -21,10 +21,10 @@ infrastructure.
 ## Directory structure
 
 ```
-factory.yaml              agentDefaults.workerHost: factory-worker
-agents/
-  foreman/agent.md        FOREMAN, routes work and reports back
-  implementer/agent.md    IMPLEMENT, builds on the worker's network
+factory.yaml              workerDefaults.workerHost: factory-worker
+workers/
+  foreman/worker.md        FOREMAN, routes work and reports back
+  implementer/worker.md    IMPLEMENT, builds on the worker's network
 automations/
   issue-labeled/automation.md   github/issue_labeled, filtered to factory-ready
 runners/

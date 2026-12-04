@@ -7,6 +7,6 @@ alias: Quickstart
 repositories:
   - owner: acme
     name: api-service
-agentDefaults:
+workerDefaults:
   model: auto
   runner: linux-small
