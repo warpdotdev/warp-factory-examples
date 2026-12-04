@@ -32,8 +32,8 @@
 <!-- terminology-allow-begin -->
 - Match the product's terminology; the
   [docs](https://docs.warp.dev/factories/) are the source of truth.
-  - The five agents Warp creates are the default agents, including a
-    foreman. Describe their configured responsibilities, not an AI team,
+  - The default blueprint Warp creates defines a foreman, a task worker, and a
+    researcher. Describe their configured responsibilities, not an AI team,
     workforce, or set of teammates. Retain shipped role names.
   - The built-in harness is **the Warp Agent harness**. The name "Oz"
     appears only as the `oz` CLI binary in shell commands and the literal
@@ -88,9 +88,9 @@ CI runs both checks on every PR. CI also fails when the server's schema
 version moves past `v1alpha1`; that means the examples need a version-bump
 PR, not a workaround.
 
-If you change [`examples/warp-default-agents`](examples/warp-default-agents),
-also run `scripts/verify_default_agents.py` to confirm the tree still
-matches the product's default agents.
+If you change [`examples/warp-default-blueprint`](examples/warp-default-blueprint),
+also run `scripts/verify_default_blueprint.py` to confirm the tree still
+matches the product's default blueprint seeds.
 
 `scripts/validate_factory_files.py` is a copy of the validator bundled with
 Warp's `factory-files` skill. Update it by re-copying it from a current

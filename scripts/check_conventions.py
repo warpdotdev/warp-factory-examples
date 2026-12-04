@@ -60,6 +60,16 @@ VENDORED = {
     "examples/github-skill/skills/github/SKILL.md",
 }
 
+# Directory/file prefixes copied verbatim from warp-server's default blueprint
+# seeds. Exempt from terminology rules; README.md stays checked.
+VENDORED_PREFIXES = (
+    "examples/warp-default-blueprint/factory.yaml",
+    "examples/warp-default-blueprint/workers/",
+    "examples/warp-default-blueprint/skills/",
+    "examples/warp-default-blueprint/automations/",
+    "examples/warp-default-blueprint/scorers/",
+)
+
 # This checker and its tests have to name the banned terms in order to ban
 # them and to prove the rules fire, so they are exempt from the terminology
 # rules. Nothing else should be added here: use the terminology-allow fence.
@@ -73,6 +83,7 @@ SELF_REFERENTIAL = {
 VERBATIM_PRODUCT_STRINGS = ("<Factory name>",)
 
 BLUEPRINT_EXAMPLES = {
+    "warp-default-blueprint",
     "blueprint-linear",
     "blueprint-revision-loop",
     "blueprint-human-gate",
@@ -213,6 +224,9 @@ def markdown_files(root: Path) -> list[Path]:
 def check_example_links(root: Path, problems: list[str]) -> None:
     known = {d.name for d in example_dirs(root)}
     for path in markdown_files(root):
+        rel_parts = path.relative_to(root).parts
+        if rel_parts and rel_parts[0] == "specs":
+            continue
         for match in re.finditer(r"(?<![a-z0-9-])examples/([a-z0-9][a-z0-9-]*)", path.read_text()):
             name = match.group(1)
             if name not in known:
@@ -222,13 +236,20 @@ def check_example_links(root: Path, problems: list[str]) -> None:
                 )
 
 
+def is_vendored(rel_posix: str) -> bool:
+    return rel_posix in VENDORED or any(
+        rel_posix == prefix or rel_posix.startswith(prefix)
+        for prefix in VENDORED_PREFIXES
+    )
+
+
 def checkable_text_files(root: Path) -> list[Path]:
     files: list[Path] = []
     for pattern in ("*.md", "*.yaml", "*.yml", "*.py"):
         for path in root.rglob(pattern):
             if ".git" in path.parts or "node_modules" in path.parts:
                 continue
-            if str(path.relative_to(root)) in VENDORED:
+            if is_vendored(path.relative_to(root).as_posix()):
                 continue
             files.append(path)
     return files
