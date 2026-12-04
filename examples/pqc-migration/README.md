@@ -157,8 +157,8 @@ and reports:
 ### Usage catalog
 | Category | Location | Algorithm / Setting | Quantum risk | Notes |
 | --- | --- | --- | --- | --- |
-| TLS config | `internal/tlsconfig/server.go:18` | `MinVersion: tls.VersionTLS12`, `CurvePreferences: [tls.X25519, tls.CurveP256]` | Shor (classical ECDHE only) | Centralized server TLS builder |
-| Key exchange | `internal/proxy/upstream.go:42` | Default `tls.Config` outbound client | Shor (depends on peer support) | Connects to internal backend services |
+| TLS config | `internal/tlsconfig/server.go:18` | `MinVersion: tls.VersionTLS12`, `CurvePreferences: [tls.X25519, tls.CurveP256]` | Shor (classical ECDHE only) | Explicit `CurvePreferences` omits `tls.X25519MLKEM768` |
+| Key exchange | `internal/proxy/upstream.go:42` | Default Go 1.24 `tls.Config` (`tls.X25519MLKEM768` hybrid-capable by default) | Peer-dependent (hybrid if peer supports ML-KEM, else classical ECDHE) | Verified no `GODEBUG=tlsmlkem=0` or restrictive `CurvePreferences`; depends on backend peer |
 | Signing / certs | `internal/auth/jwt.go:29` | ECDSA P-256 (`ES256`) | Shor (future forgery) | 15-minute access tokens |
 | Symmetric / hash | `internal/audit/seal.go:31` | AES-256-GCM, SHA-256 | Grover (quantum-resistant at 256-bit) | No immediate PQC change required |
 

@@ -39,11 +39,18 @@ or centralized:
      `ecdh_curves`, `min_protocol_version`.
    - Note deprecated settings (TLS < 1.2, static RSA key exchange, SHA-1
      signatures) and whether TLS 1.3 is enabled.
+   - Check runtime defaults before classifying a path as classical-only: for
+     example, Go 1.24+ enables `tls.X25519MLKEM768` by default in `crypto/tls`
+     unless restricted by an explicit `CurvePreferences` list that omits it,
+     `GODEBUG=tlsmlkem=0`, or a `go` directive `<= 1.23` in `go.mod`.
 2. **Key exchange**
    - Look for ECDHE (`X25519`, `CurveP256`, `CurveP384`), RSA key transport,
      Diffie-Hellman, HPKE, SSH key exchange, or KMS envelope encryption.
-   - Flag public-key key exchange paths as **Shor's algorithm vulnerable**
-     (exposed to harvest-now, decrypt-later attacks).
+   - Distinguish classical-only paths (explicitly pinned to classical curves or
+     running with hybrid key exchange disabled) from hybrid-capable defaults
+     whose negotiated group depends on peer support.
+   - Flag classical-only public-key key exchange paths as **Shor's algorithm
+     vulnerable** (exposed to harvest-now, decrypt-later attacks).
 3. **Signing and certificates**
    - Look for RSA, ECDSA, Ed25519 key generation/signing (`crypto/rsa`,
      `crypto/ecdsa`, `crypto/ed25519`, `crypto/x509`, JWT `RS256`/`ES256`,
@@ -92,8 +99,8 @@ guessing.
 ### Usage catalog
 | Category | Location | Algorithm / Setting | Quantum risk | Notes |
 | --- | --- | --- | --- | --- |
-| TLS config | `internal/tlsconfig/server.go:24` | TLS 1.2+, `CurvePreferences: [X25519, CurveP256]` | Shor (classical ECDHE only) | Centralized server TLS config |
-| Key exchange | `internal/client/upstream.go:51` | Default TLS client (`X25519`) | Shor (classical ECDHE only) | Outbound partner API calls |
+| TLS config | `internal/tlsconfig/server.go:24` | TLS 1.2+, `CurvePreferences: [X25519, CurveP256]` | Shor (classical ECDHE only) | Explicit `CurvePreferences` omits `X25519MLKEM768` |
+| Key exchange | `internal/client/upstream.go:51` | Default Go 1.24 `tls.Config` (`X25519MLKEM768` hybrid-capable by default) | Peer-dependent (hybrid if peer supports ML-KEM, else classical ECDHE) | Check `go.mod` version, explicit `CurvePreferences`, and `GODEBUG=tlsmlkem=0`; verify partner peer support |
 | Signing / certs | `internal/auth/token.go:38` | ECDSA P-256 (`ES256`) JWT signing | Shor (future forgery) | Short-lived 15m tokens |
 | Symmetric / hash | `internal/storage/envelope.go:19` | AES-256-GCM, SHA-256 | Grover (quantum-resistant at 256-bit) | No immediate PQC change needed |
 
