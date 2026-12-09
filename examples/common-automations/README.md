@@ -1,15 +1,13 @@
 # Common automations
 
-This example is a factory with one maintenance agent that starts work without
-waiting for a human request. CI failures, schedules, pushes, and Slack
-reactions each start a scoped job that ends in a report, an issue, or a pull
-request.
+Run routine maintenance with one agent that starts work without waiting for a
+human request. CI failures, schedules, pushes, and Slack reactions each start
+a scoped job that ends in a report, an issue, or a pull request.
 
-## What this example shows
+## How it works
 
 - One agent handles work triggered by CI failures, a weekly schedule, code
-  pushes, and Slack reactions. The directory structure below shows each
-  trigger's filters.
+  pushes, and Slack reactions.
 - Each automation's message states the job, so the agent prompt stays small.
 - The `integrations` list declares Slack, which the reaction trigger needs.
 

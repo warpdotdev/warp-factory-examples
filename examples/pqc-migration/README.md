@@ -8,9 +8,9 @@ standard library routed through human security review.
 
 The Go 1.24 `crypto/tls` trace below is illustrative, not a recorded run. The
 shared `pqc-crypto-inventory` and `pqc-migration-plan` skills also cover
-Node.js, Python, Java, and proxy/ingress configurations.
+Node.js, Python, Java, and proxy and ingress configurations.
 
-## What this example shows
+## How it works
 
 - `factory.yaml` defines `intake`, `inventory`, `plan`, `demonstrate`,
   `review`, and `handoff`, plus two native human gates:
@@ -21,8 +21,8 @@ Node.js, Python, Java, and proxy/ingress configurations.
   mentions and issue assignments, Slack app mentions, and a monthly scheduled
   cryptographic inventory sweep.
 - Two reusable skills under `skills/`:
-  - `pqc-crypto-inventory`: scans TLS, key exchange, signing/certificates, and
-    symmetric/hashing usage alongside long-lived data and external
+  - `pqc-crypto-inventory`: scans TLS, key exchange, signing and certificates,
+    and symmetric encryption and hashing alongside long-lived data and external
     compatibility boundaries.
   - `pqc-migration-plan`: builds a three-phase roadmap (crypto agility ->
     hybrid ML-KEM key exchange -> PQC signatures) and scopes one small,
@@ -56,7 +56,7 @@ skills/
 
 ## Triggers and routing
 
-| Automation | Trigger | Filter / schedule | Purpose |
+| Automation | Trigger | Filter or schedule | Purpose |
 | --- | --- | --- | --- |
 | `pqc-issue-labeled` | `github/issue_labeled` | `repos: [acme/tls-gateway]`, `labels: [pqc-migration]` | Start a cryptographic inventory and phased migration plan from an issue |
 | `github-mention-assign` | `github/issue_mentioned`, `github/pull_request_mentioned`, `github/issue_assigned` | `repos: [acme/tls-gateway]`, `mentioned`/`assignees: [warp, warp-factory]`, `labels: ["factory:PqcMigration"]` | Answer `migration-plan-approval` / `crypto-review-decision` gates or request PR revisions |
@@ -164,8 +164,8 @@ and reports:
 
 ### Long-lived data exposure
 - External ingress (`internal/tlsconfig/server.go:18`) carries customer audit
-  exports retained for 7 years — high priority against harvest-now,
-  decrypt-later collection.
+  exports retained for 7 years (high priority against harvest-now,
+  decrypt-later collection).
 
 ### External compatibility constraints
 - Partner webhook clients include older TLS 1.2 and classical-only TLS 1.3
@@ -200,7 +200,7 @@ change (`internal/tlsconfig/server.go` + `internal/tlsconfig/server_test.go`).
 A maintainer replies on issue #84:
 
 ```text
-@warp approved docs/pqc/migration-plan.md at commit 4a8c19e — no FIPS module
+@warp approved docs/pqc/migration-plan.md at commit 4a8c19e. No FIPS module
 requirement on this gateway, and our edge ALB passes TLS 1.3 passthrough
 frames cleanly. Go ahead with the single tls.X25519MLKEM768 demonstration PR.
 ```
@@ -258,7 +258,7 @@ with classical fallback in `internal/tlsconfig/server.go`. Closes #84.
   `X25519MLKEM768` negotiation and classical `X25519` fallback.
 
 ## Verification
-- `go test -v ./...`: PASS (14 passed, 0 failed — including
+- `go test -v ./...`: PASS (14 passed, 0 failed, including
   `TestServerConfigHybridMLKEM768` and `TestServerConfigClassicalFallback`)
 - `go vet ./...`: clean
 
@@ -296,8 +296,10 @@ security review before marking ready or merging.
 
 ## Set up with an agent
 
+<!-- terminology-allow-begin -->
 Replace the uppercase placeholders, then send this to your foreman or a coding
-agent connected through [MCP](https://docs.warp.dev/factories/factory-mcp/):
+agent connected through [Factory MCP](https://docs.warp.dev/factories/factory-mcp/):
+<!-- terminology-allow-end -->
 
 ```text title="Set up the PQC migration factory"
 Copy `examples/pqc-migration` from `warpdotdev/warp-factory-examples`,

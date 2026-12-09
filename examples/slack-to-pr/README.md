@@ -6,7 +6,7 @@ and merges. This example replaces the intake in
 [`single-repo-quickstart`](../single-repo-quickstart) with Slack
 mentions.
 
-## What this example shows
+## How it works
 
 - The `slack` / `app_mention` trigger is scoped to one channel with the
   `channels` alias. Mentions outside that channel do not match it.
@@ -54,17 +54,16 @@ The one automation subscribes to `slack` / `app_mention` and filters on
   [trigger reference](https://docs.warp.dev/factories/automation-triggers/)
   for the full key list.
 
-Slack activity that does not match this definition is handled as follows.
+Slack activity that does not match this definition behaves as follows:
 
-- **A mention in any other channel** does not match this automation, so
-  this route adds no 👀 reaction, reply, or work item. Other automations may
+- A mention in any other channel does not match this automation, so this
+  route adds no 👀 reaction, reply, or work item. Other automations may
   still handle it.
-- **A direct message** is a `message_dm` event, which this definition does
-  not subscribe to, so this route starts nothing. Add a `message_dm`
-  automation like [`sdlc-issue-to-pr`](../sdlc-issue-to-pr) if DMs
-  should count.
-- **A plain reply in a thread that already has a work item** can continue
-  that work item without a new mention. Warp classifies whether the reply is
+- A direct message is a `message_dm` event, which this definition does not
+  subscribe to, so this route starts nothing. Add a `message_dm` automation
+  like [`sdlc-issue-to-pr`](../sdlc-issue-to-pr) if DMs should trigger runs.
+- A plain reply in a thread that already has a work item can continue that
+  work item without a new mention. Warp classifies whether the reply is
   meant for the factory, and the automation's filter is not consulted again.
   To require a mention for replies too, set
   `slack.autoRespondToThreadReplies: false` on the integration entry:
@@ -144,14 +143,6 @@ change against your team. Applying the definition resolves the name through
 your Slack connection. These checks catch an unresolved name, but schema
 validation alone does not prove prompt behavior.
 
-## Register the factory
-
-Follow [Use an example](../../README.md#use-an-example) to copy this directory
-into your definition repository, customize it, commit and push the files,
-and create a factory with a GitHub-backed definition pointing at your copy.
-The registered root is the directory containing `factory.yaml`. Pushes to
-the production branch sync it after the `warp/factory-config` check passes.
-
 ## Test the factory
 
 ### Send a sample task
@@ -180,7 +171,7 @@ What you should see, in order:
    the change was verified. The factory does not merge. A human reviews the
    pull request.
 
-Two more mentions worth sending on a first run:
+Two additional test mentions:
 
 - The same request in a channel that is not `#your-intake-channel` does not
   match this automation. This automation adds no reaction, reply, or work

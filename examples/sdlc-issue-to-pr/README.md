@@ -19,7 +19,7 @@ you request a revision, report a merge or closure, or cancel. The `completion`
 stage checks every required PR; closing a PR without merging it is not
 successful completion.
 
-## What this example shows
+## How it works
 
 - All five default agent roles (`FOREMAN`, `TRIAGE`, `SPEC`, `IMPLEMENT`, and
   `REVIEW`) appear under `workers/`, along with a `CUSTOM` worker for work the
@@ -29,8 +29,7 @@ successful completion.
   can select the one that suits its stage. See
   [Runner configuration](#runner-configuration).
 - Requests come in from Slack, Linear, and GitHub, and a follow-up automation
-  handles closed or merged pull requests. The directory structure below lists
-  each automation's trigger.
+  handles closed or merged pull requests.
 - The `integrations` list declares `slack` and `linear`, and the factory
   covers multiple repositories.
 - Skills under `skills/` are available to every worker. Skills under

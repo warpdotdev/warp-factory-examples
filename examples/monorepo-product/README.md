@@ -12,7 +12,7 @@ The blueprint in `factory.yaml` routes `scope` → `implement` → `review`
 Corrections reuse the PR and return to independent review. Configure worker
 execution in `workers/` and repository checks in the ownership skill.
 
-## What this example shows
+## How it works
 
 - Several products live in one attached repository. The factory is scoped
   to one of them by prompt and by label, not by repository.
@@ -179,11 +179,7 @@ those prerequisites and behaviors.
 
 ## Test the factory
 
-Commit and push your customized definition. Create a factory in Warp with a
-GitHub-backed definition pointing at your repository, branch, and directory
-containing `factory.yaml`, as described in
-[Use an example](../../README.md#use-an-example). Register it before
-creating test issues.
+Register and apply your customized definition before creating test issues.
 
 ### Sample task and expected output
 

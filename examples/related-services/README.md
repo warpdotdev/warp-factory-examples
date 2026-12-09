@@ -13,7 +13,7 @@ through `correct` on the existing implementation conversation and PRs, then
 straight to handoff. The foreman reports each reviewed SHA and current head
 and identifies corrected heads that were not independently re-reviewed.
 
-## What this example shows
+## How it works
 
 - Both repositories listed in `repositories` are checked out under
   `/workspace` on every run. One runner bootstraps each repository, and its
@@ -177,11 +177,7 @@ and behaviors with real runs.
 
 ## Test the factory
 
-Commit and push your customized definition. Create a factory in Warp with a
-GitHub-backed definition pointing at your repository, branch, and directory
-containing `factory.yaml`, as described in
-[Use an example](../../README.md#use-an-example). Register it before
-creating test issues.
+Register and apply your customized definition before creating test issues.
 
 ### Sample task and expected output
 

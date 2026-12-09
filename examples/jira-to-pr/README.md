@@ -6,7 +6,7 @@ item. A human reviews and merges. This example replaces the intake in
 [`single-repo-quickstart`](../single-repo-quickstart) with Jira
 delegation.
 
-## What this example shows
+## How it works
 
 - The `jira` / `agent_session_created` trigger accepts assignments and
   mentions. This example uses no label or status trigger.
@@ -108,7 +108,7 @@ setup procedure.
    `automations/jira-agent-sessions/automation.md` with `project_keys`.
 6. Inspect existing Jira session automations. Reuse or narrow an existing
    automation instead of adding another handler for the same sessions.
-7. Link accounts. Each teammate who will assign or mention Warp links their
+7. Link accounts. Each person who will assign or mention Warp links their
    Atlassian account to Warp from their Jira personal settings (**Personal
    settings** > **Warp**). An unlinked account gets a prompt to connect
    instead of a run.
@@ -138,13 +138,6 @@ The validator checks the definition files against the server's parser. It
 defers integration availability until the definition is applied. A pass does
 not prove that the Jira connection, the project, or the account links exist.
 Schema validation alone does not prove prompt behavior.
-
-## Register the factory
-
-Follow [Use an example](../../README.md#use-an-example) to copy this directory
-into your definition repository, customize it, commit and push the files,
-and create a factory with a GitHub-backed definition pointing at your copy.
-Pushes sync the definition after the `warp/factory-config` check passes.
 
 ## Test the factory
 

@@ -1,11 +1,10 @@
 # Code review only
 
-This example is a single-agent factory for code review. When someone opens a
-pull request, the agent reviews it and posts advisory findings, and a human
-decides what to do with them. The factory doesn't triage, specify, or
-implement work.
+Review pull requests with a single agent. When someone opens a pull request,
+the agent reviews it and posts advisory findings for a human to decide on.
+The factory doesn't triage, specify, or implement work.
 
-## What this example shows
+## How it works
 
 - Every factory needs exactly one `FOREMAN` worker, so in a one-worker factory
   that worker is the foreman and does the work itself.

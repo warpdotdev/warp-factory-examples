@@ -5,7 +5,7 @@ request a pull request. This example accepts agent sessions from one team,
 reports progress in the session, and attaches the pull request to the issue.
 A human reviews and merges.
 
-## What this example shows
+## How it works
 
 - The `linear` / `agent_session_created` trigger provides intake. The
   `teams` filter decides which sessions reach this factory.
@@ -150,17 +150,13 @@ The validator checks the file structure and the event and filter names.
 Applying the definition checks the team name, the Linear connection, and
 repository access. Schema validation alone does not prove prompt behavior.
 
-## Register the factory
+## Check automations after applying
 
-Follow [Use an example](../../README.md#use-an-example) to copy this directory
-into your definition repository, customize it, commit and push the files,
-and create a factory with a GitHub-backed definition pointing at your copy.
-
-After the definition is first applied, open the factory's Automations page
-and confirm that exactly one automation listens for Linear agent sessions.
-If connecting Linear also created a default agent-session automation, a
-delegation would start two runs. Reuse or narrow overlapping handlers and
-preserve unrelated triggers before testing.
+After the definition is first applied, open the factory's **Automations**
+page and confirm that exactly one automation listens for Linear agent
+sessions. If connecting Linear also created a default agent-session
+automation, a delegation would start two runs. Reuse or narrow overlapping
+handlers and preserve unrelated triggers before testing.
 
 ## Test the factory
 

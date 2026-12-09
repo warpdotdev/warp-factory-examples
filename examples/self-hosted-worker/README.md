@@ -1,11 +1,10 @@
 # Self-hosted worker
 
-This example adapts the quickstart factory to use a managed self-hosted
-worker. Warp coordinates the factory. The worker checks out repositories,
-runs commands, and provides the sandbox filesystem on your team's
-infrastructure.
+Run the quickstart factory on a managed self-hosted worker. Warp coordinates
+the factory. The worker checks out repositories, runs commands, and provides
+the sandbox filesystem on your team's infrastructure.
 
-## What this example shows
+## How it works
 
 - `workerHost` on `workerDefaults` sends every run in this factory to the
   worker named `factory-worker`. Any worker or automation can override

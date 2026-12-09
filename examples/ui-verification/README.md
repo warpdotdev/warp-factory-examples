@@ -1,11 +1,11 @@
 # UI verification
 
-This example is a single-agent factory that checks UI behavior in a browser.
-When you label a pull request `needs-ui-check`, the agent runs the app,
-exercises the change, and posts evidence. When you label an issue
-`needs-repro`, the agent tries to reproduce the reported bug the same way.
+Verify UI behavior in a browser with a single agent. When you label a pull
+request `needs-ui-check`, the agent runs the app, exercises the change, and
+posts evidence. When you label an issue `needs-repro`, the agent tries to
+reproduce the reported bug the same way.
 
-## What this example shows
+## How it works
 
 - Computer use is a capability of the Warp Agent harness, which
   `model: auto` selects in this example. Cloud runs on that harness include
