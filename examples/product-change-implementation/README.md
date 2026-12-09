@@ -10,7 +10,7 @@ settings, use fresh issues and independently approved specs from the same
 baseline. For triage, optional mobile work, and other intake sources, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).
 
-## What this example shows
+## How it works
 
 - `factory.yaml` defines `intake`, `spec`, `implement`, `review`, and `handoff`,
   their routes in evaluation order, and the `spec-review` and `human-decision`
@@ -130,11 +130,7 @@ with real runs.
 
 ## Test the factory
 
-Commit and push your customized definition. Create a factory in Warp with a
-GitHub-backed definition pointing at your repository, branch, and directory
-containing `factory.yaml`, as described in
-[Use an example](../../README.md#use-an-example). Register it before
-creating test issues.
+Register and apply your customized definition before creating test issues.
 
 Compare a throwaway issue with the worked trace below, then follow
 [First-run checks](#first-run-checks). The trace is illustrative, not a
@@ -297,7 +293,7 @@ first arrives with the following changes.
   ```
 
 The foreman then dispatches the reviewer on pull request #131. The reviewer
-returns the following findings report in full.
+returns a findings report:
 
 1. **Blocking, unambiguous.** `src/components/ShareDialog.tsx:52`: the
    1.5-second reset is a `setTimeout` that nothing clears. Unmounting the
@@ -389,7 +385,7 @@ to tuning.
    rule so Implementation notes become optional.
 2. Adjust the implementer model using the `model:` line in
    `workers/implementer/worker.md`, currently `auto-genius`. Compare `auto`,
-   `auto-efficient`, or another supported Warp Agent model on simple changes.
+   `auto-efficient`, or another supported Warp Agent model on small changes.
    Change this worker's model, not `workerDefaults.model`, which affects every
    worker inheriting it. Compare candidates on the same task with
    [benchmarks](https://docs.warp.dev/factories/benchmarks/) before
@@ -407,8 +403,10 @@ Compare its duration and cost per worker after a change.
 
 ## Set up with an agent
 
+<!-- terminology-allow-begin -->
 Replace the uppercase placeholders, then send this to your foreman or a
-coding agent connected through [MCP](https://docs.warp.dev/factories/factory-mcp/).
+coding agent connected through [Factory MCP](https://docs.warp.dev/factories/factory-mcp/).
+<!-- terminology-allow-end -->
 
 ```text title="Set up the product-change factory"
 Copy `examples/product-change-implementation` from `warpdotdev/warp-factory-examples`,

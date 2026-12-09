@@ -1,8 +1,8 @@
 schemaVersion: v1alpha1
 name: github-skill
 description: >-
-  This factory demonstrates versioning a shared GitHub skill.
-  One foreman handles explicit requests in one repository.
+  Versions a shared GitHub skill. One foreman handles explicit requests in
+  one repository.
 alias: GitHubSkill
 repositories:
   - owner: acme

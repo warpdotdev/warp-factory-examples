@@ -31,7 +31,7 @@
   extend the existing README instead.
 <!-- terminology-allow-begin -->
 - Match the product's terminology; the
-  [docs](https://docs.warp.dev/factories/) are the source of truth.
+  [Warp Factories documentation](https://docs.warp.dev/factories/) is the source of truth.
   - The default blueprint Warp creates defines a foreman, a task worker, and a
     researcher. Describe their configured responsibilities, not an AI team,
     workforce, or set of teammates. Retain shipped role names.

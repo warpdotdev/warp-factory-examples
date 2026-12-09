@@ -1,11 +1,11 @@
 # Single-repo quickstart
 
-This example is the smallest factory that does useful work. When a maintainer
-labels a GitHub issue `factory-ready`, the foreman routes it to an
+Turn labeled GitHub issues into pull requests in a single repository. When a
+maintainer labels an issue `factory-ready`, the foreman routes it to an
 implementation agent, which opens a pull request. A human reviews and merges
 the pull request.
 
-## What this example shows
+## How it works
 
 - A factory needs only `factory.yaml` and at least one worker. Exactly one
   worker must be the foreman (`workerRole: FOREMAN`, alias `MAIN`).
@@ -46,22 +46,11 @@ This example uses one runner with 2 vCPUs, 4 GB of memory, and the
 To use a different toolchain, replace the image with one that your repository
 builds with.
 
-## Use this example
-
-1. Copy the entire `single-repo-quickstart` directory into your own GitHub
-   repository. You can place it at the repository root or in a subdirectory.
-2. Complete the [Customize the example](#customize-the-example) checklist
-   below. It explains which placeholders to replace and any additional setup
-   required.
-3. Commit and push the example files to GitHub.
-4. Create a factory in Warp using a
-   [GitHub-backed definition](https://docs.warp.dev/factories/factory-as-code/#where-the-definition-lives).
-   Specify your repository, branch, and the directory containing `factory.yaml`.
-
-After setup, Warp syncs changes pushed to the configured branch once the
-`warp/factory-config` check passes.
-
 ## Customize the example
+
+Copy the entire `single-repo-quickstart` directory into your own repository
+before making these changes. See [Use an example](../../README.md#use-an-example)
+for the shared setup procedure.
 
 1. Replace `acme/api-service` in `factory.yaml` and
    `automations/issue-labeled/automation.md` with a repository that your Warp

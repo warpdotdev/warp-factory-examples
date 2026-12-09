@@ -8,7 +8,7 @@ The blueprint in `factory.yaml` routes `intake` → `implement` → `review` →
 Questions pause the affected stage until you answer. The workflow ends after
 handoff; a person merges the PR.
 
-## What this example shows
+## How it works
 
 - `model: <id>` is shorthand for the Warp Agent harness. The `model` and
   `harness` fields are mutually exclusive everywhere. `workerDefaults` must
@@ -63,8 +63,8 @@ oz secret create claude api-key --team ANTHROPIC_API_KEY   # Anthropic API key
 oz secret create codex api-key --team OPENAI_API_KEY       # OpenAI API key
 ```
 
-The CLI prompts for each key without displaying it. For the web-app flow
-and other credential types, see
+The CLI prompts for each key without displaying it. To create secrets in the
+web app or use other credential types, see
 [third-party harness authentication](https://docs.warp.dev/factories/harnesses/authentication/).
 
 Self-hosted workers can use `auth.source: workerEnvironment` instead. It reads
@@ -74,7 +74,7 @@ credentials from the worker's environment and takes no `secretName`.
 
 1. Confirm that your team has access to each harness you enable. Access
    depends on your plan and workspace settings, and a team admin can disable
-   a harness. See the [harness docs](https://docs.warp.dev/factories/harnesses/).
+   a harness. See [Harnesses](https://docs.warp.dev/factories/harnesses/).
 2. Create the Anthropic and OpenAI API-key secrets described in
    [Create the required secrets](#create-the-required-secrets).
 3. Replace `acme/api-service` in `factory.yaml` and

@@ -31,18 +31,18 @@ every other example in this repository.
 
 ## Blueprint structure
 
-The top-level `blueprint:` block in `factory.yaml` is staffed by `foreman`,
-which routes incoming requests to one of two top-level stages:
+The top-level `blueprint:` block in `factory.yaml` uses `foreman` as its
+top-level worker and routes incoming requests to one of two top-level stages:
 
 - `research` (`worker: researcher`): handles bounded informational questions
   and either delivers a cited answer (`end`) or escalates to `work`.
 - `work` (`worker: task-worker`): owns change requests, tracked issues, and
-  pull request reviews through four nested stages — `triage`, `spec`,
-  `implement`, and `review` — with human gates for `scoping` (on `triage`,
+  pull request reviews through four nested stages (`triage`, `spec`,
+  `implement`, and `review`), with human gates for `scoping` (on `triage`,
   `spec`, and `implement`), `approval` (on `spec`), and `handoff` (on `work`).
 
 Live Warp exports store each leaf stage prompt in `stages/<stage>.md` and
-reference it via `prompt: { file: stages/<stage>.md }`. This example inlines
+reference it with `prompt: { file: stages/<stage>.md }`. This snapshot inlines
 the exact seeded text under each stage's `prompt:` field in `factory.yaml`
 because `scripts/validate_factory_files.py` does not yet upload `stages/*.md`.
 
@@ -91,5 +91,5 @@ for the shared setup procedure.
    `## Selected integration skills` section at the bottom of each worker prompt
    under `workers/*/worker.md` to match.
 6. Replace `dockerImage` in `runners/linux-standard.yaml` with an image that
-   carries your repository's toolchain, and adjust worker or scorer models as
-   needed.
+   carries your repository's toolchain, and adjust worker or scorer models for
+   your workload.

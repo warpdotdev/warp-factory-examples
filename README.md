@@ -1,6 +1,6 @@
 # Warp Factories examples
 
-[Warp Factories](https://docs.warp.dev/factories/) provide open, flexible
+[Warp Factories](https://docs.warp.dev/factories/) is open, flexible
 infrastructure for building your own software factory. This repository
 contains workflows defined as code that you can adapt for your projects,
 from a single review automation to an issue-to-PR workflow.
@@ -28,14 +28,13 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
 - [`examples/sdlc-issue-to-pr`](examples/sdlc-issue-to-pr):
   Blueprint using `workers/` that takes requests from Slack, Linear, and GitHub
   through triage, specification, implementation, and review to produce pull
-  requests for human review. This example extends the default roles with a
-  custom worker and shows how to configure models, compute resources, skills,
-  and automated scoring.
+  requests for human review. Extends the default roles with a custom iOS
+  worker and configures models, compute resources, skills, and automated
+  scoring.
 - [`examples/multi-harness`](examples/multi-harness):
   Blueprint using `workers/` that coordinates work with the Warp Agent harness,
-  implements changes with Claude Code, and reviews them with Codex. This
-  example also shows how to authenticate third-party harnesses with managed
-  secrets.
+  implements changes with Claude Code, and reviews them with Codex, using
+  managed secrets for third-party harness authentication.
 - [`examples/code-review-only`](examples/code-review-only):
   Review newly opened pull requests and post findings for a human to
   consider. A single agent serves as both the foreman and reviewer.
@@ -48,9 +47,9 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   audits dependencies weekly, checks documentation when code is pushed, and
   responds to Slack reactions.
 - [`examples/self-hosted-worker`](examples/self-hosted-worker):
-  Run the quickstart factory on your own infrastructure. This example shows
-  how to select a self-hosted worker with `workerHost` and configure a runner
-  that matches the worker's platform.
+  Run the quickstart factory on your own infrastructure by selecting a
+  self-hosted worker with `workerHost` and configuring a runner that matches
+  the worker's platform.
 - [`examples/slack-to-pr`](examples/slack-to-pr):
   Request code changes by mentioning the factory in a designated Slack
   channel. The foreman confirms the request and returns progress, questions,
@@ -70,7 +69,7 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
 - [`examples/github-assigned-issue`](examples/github-assigned-issue):
   Start work by assigning a labeled GitHub issue to the factory. The foreman
   checks the request's scope and returns a linked pull request for human
-  review. This example also explains when to use assignment instead of labels.
+  review. Covers when to use assignment instead of labels.
 - [`examples/blueprint-linear`](examples/blueprint-linear):
   Minimal two-stage blueprint using `workers/` that extracts incident notes
   into a structured handoff unconditionally (`extract` to `handoff`).

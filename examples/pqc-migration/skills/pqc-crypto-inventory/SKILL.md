@@ -5,7 +5,7 @@ description: >-
   signing/certificates, symmetric/hash primitives, long-lived data exposure,
   and external compatibility boundaries across a repository.
 ---
-# PQC Cryptographic Inventory
+# PQC cryptographic inventory
 
 Use this skill during `inventory` to produce an evidence-backed catalog of
 cryptographic usage in a repository before proposing a Post-Quantum
@@ -25,7 +25,7 @@ versions:
 | Node.js | `package.json`, `package-lock.json`, `Dockerfile` | Node.js / OpenSSL version (`node -p process.versions.openssl`), `jose`, `jsonwebtoken`, `node-forge` |
 | Python | `pyproject.toml`, `requirements*.txt`, `uv.lock` | Python / OpenSSL version, `cryptography`, `pyopenssl`, `pyjwt`, `paramiko` |
 | Java | `pom.xml`, `build.gradle*` | JDK version, Bouncy Castle, Conscrypt, Netty TLS |
-| Infra / proxy | `nginx*.conf`, `envoy*.yaml`, `terraform/**/*.tf`, `helm/**`, `k8s/**` | OpenSSL/BoringSSL TLS settings, ingress TLS policies, load balancer cipher policies |
+| Infrastructure and proxy | `nginx*.conf`, `envoy*.yaml`, `terraform/**/*.tf`, `helm/**`, `k8s/**` | OpenSSL/BoringSSL TLS settings, ingress TLS policies, load balancer cipher policies |
 
 ## 2. Scan the four cryptographic categories
 
@@ -60,7 +60,7 @@ or centralized:
 4. **Symmetric encryption, hashing, and KDFs**
    - Look for AES-128 vs. AES-256 (`AES-GCM`, `ChaCha20-Poly1305`),
      SHA-1/SHA-256/SHA-384/SHA-512, HMAC, PBKDF2, Argon2, scrypt.
-   - Distinguish **Grover's algorithm** impact (quadratic speedup — AES-256 and
+   - Distinguish **Grover's algorithm** impact (quadratic speedup: AES-256 and
      SHA-256/SHA-384 remain strong; AES-128 may warrant long-term review) from
      **Shor's algorithm** urgency (asymmetric key exchange and signatures).
 

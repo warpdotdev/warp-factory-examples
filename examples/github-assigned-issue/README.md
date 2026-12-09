@@ -5,7 +5,7 @@ The result is a pull request linked on the issue. A human reviews and merges.
 This example replaces the readiness-label trigger in
 [`single-repo-quickstart`](../single-repo-quickstart) with assignment.
 
-## What this example shows
+## How it works
 
 - The `github` / `issue_assigned` trigger filters intake to one
   repository, the factory's own GitHub identity, and the factory's routing
@@ -17,7 +17,9 @@ This example replaces the readiness-label trigger in
 - The foreman prompt checks scope because an assignment carries no message.
   The issue text is the whole request.
 - Assignment-based intake suits teams that dispatch work from an assignee
-  queue. The label-based intake in `01` uses readiness as the signal instead.
+  queue. The label-based intake in
+  [`single-repo-quickstart`](../single-repo-quickstart) uses readiness as
+  the signal instead.
 
 ## Directory structure
 
@@ -76,7 +78,7 @@ Events that do not match every filter are handled as follows.
   them. See [bot
   events](https://docs.warp.dev/factories/integrations/github/#events-from-bots-dont-start-work).
 
-Decide deliberately whether to widen these filters. Dropping `labels` makes
+Widen these filters carefully. Dropping `labels` makes
 every assignment of the factory in the repository start work. Dropping
 `assignees` would start work whenever anyone is assigned anything in the
 repository. The optional `authors` key narrows the other way, to issues opened
@@ -171,15 +173,6 @@ exists, that the GitHub App covers it, or that `warp` can be assigned there.
 Those are checked when the definition is applied and on the first real
 event. Schema validation alone does not prove prompt behavior.
 
-## Register the factory
-
-Follow [Use an example](../../README.md#use-an-example) to copy this directory
-into your definition repository, customize it, commit and push the files,
-and create a factory with a GitHub-backed definition pointing at your copy.
-The registered root is the directory containing `factory.yaml`, not
-necessarily the repository root. Pushes to the production branch sync the
-definition after the `warp/factory-config` check passes.
-
 ## Test the factory
 
 ### Assign a sample issue
@@ -245,8 +238,7 @@ criteria written down.
 
 <!-- terminology-allow-begin -->
 Paste this into your factory's foreman, the factory web composer, or a coding
-agent connected to [Factory
-MCP](https://docs.warp.dev/factories/factory-mcp/):
+agent connected to [Factory MCP](https://docs.warp.dev/factories/factory-mcp/):
 <!-- terminology-allow-end -->
 
 ```text title="Set up assignment-based GitHub intake"

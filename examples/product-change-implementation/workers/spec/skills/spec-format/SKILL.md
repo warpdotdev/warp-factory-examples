@@ -47,5 +47,5 @@ Choices made without an answer from the requester, each marked as an
 assumption. Omit the section when there are none.
 
 ## Out of scope
-What this change deliberately does not do.
+What this change excludes.
 ```
