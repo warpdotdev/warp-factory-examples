@@ -27,10 +27,10 @@ warp-default-blueprint/
 │   └── slack/SKILL.md                              # Slack thread communication and formatting
 ├── automations/                                    # Event triggers that start or resume factory runs
 │   ├── GitHub issue labeled/automation.md          # Starts work when an issue gets the factory label
-│   ├── GitHub mentions and assignments/automation.md # Starts work on @-mentions or assignments
+│   ├── GitHub mentions and assignments/automation.md # Starts work on @-mentions or assignments on labeled items
 │   ├── GitHub PR labeled/automation.md             # Routes labeled PRs directly to the review stage
 │   ├── GitHub PR review submitted/automation.md    # Routes submitted PR reviews back to implement
-│   ├── GitHub PR closed or merged/automation.md    # Closes out tracked work when a PR finishes
+│   ├── GitHub PR closed or merged/automation.md    # Closes out owning work after merge; ignores unmerged closes
 │   ├── Linear agent sessions/automation.md         # Starts work from Linear agent sessions in one team
 │   ├── Slack app mentions/automation.md            # Starts work when someone @-mentions the factory
 │   └── Slack DMs/automation.md                     # Starts work from direct messages to the factory
@@ -80,11 +80,13 @@ paths defined in `factory.yaml`:
 
 Out of the box, the factory connects to GitHub, Linear, and Slack:
 
-- **GitHub**: Starts work when an issue gets the factory label or when the
-  factory is @-mentioned or assigned; routes labeled pull requests straight to
-  `review`; routes submitted pull request reviews back to `implement` for
-  revisions; and closes out tracked work when a pull request is merged or
-  closed.
+- **GitHub**: All five GitHub triggers require the configured repository and
+  factory label. They start work when an issue gets the factory label or when
+  the factory is @-mentioned or assigned on an already-labeled issue or pull
+  request; route labeled pull requests straight to `review`; route submitted
+  reviews on labeled pull requests back to `implement` for revisions; and close
+  out the owning work after merge once all deliverables have landed, ignoring
+  pull requests closed without merging.
 - **Linear**: Starts work from Linear agent sessions in one configured team.
 - **Slack**: Starts work from direct messages and @-mentions in channels.
 
@@ -98,8 +100,8 @@ automations under `automations/`.
   pre-work checks, code quality, code review, UI verification, GitHub, Linear,
   and Slack. Edit any skill to match your team's standards without changing
   worker prompts.
-- **Scorers (`scorers/`)**: Automated rubrics that grade completed runs on code
-  quality, efficiency, procedure compliance, stage transitions, task
+- **Scorers (`scorers/`)**: Automated rubrics that classify completed runs on
+  code quality, efficiency, procedure compliance, stage transitions, task
   compliance, and verbosity. Keep them to benchmark prompt or model changes, or
   remove any you do not need.
 - **Runner (`runners/linux-standard.yaml`)**: A 4-vCPU, 8 GB Linux sandbox
