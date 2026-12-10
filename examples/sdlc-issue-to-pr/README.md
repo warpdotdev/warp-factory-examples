@@ -27,8 +27,8 @@ sdlc-issue-to-pr/
 │   ├── slack-app-mentions/automation.md                 # Triggers on Slack @-mentions
 │   ├── slack-dms/automation.md                          # Triggers on Slack direct messages
 │   ├── linear-agent-sessions/automation.md              # Triggers on Linear agent sessions
-│   ├── github-mention-assign/automation.md              # Triggers on labeled GitHub mentions/assignments (non-iOS repos)
-│   └── github-pr-closed-or-merged/automation.md         # Verifies merge state across all 3 repos on PR close/merge
+│   ├── github-mention-assign/automation.md              # Triggers on labeled GitHub mentions or assignments (non-iOS repos)
+│   └── github-pr-closed-or-merged/automation.md         # Verifies merge state across all 3 repos on PR close or merge
 ├── skills/
 │   └── repository-conventions/SKILL.md                  # Shared repository conventions loaded by all workers
 ├── scorers/
@@ -62,9 +62,10 @@ The blueprint in `factory.yaml` coordinates eight stages: `intake`, `triage`,
 - **Scoped skills**: Skills under `skills/` load for every worker; skills under
   `workers/<name>/skills/` load only for that worker.
 - **GitHub intake filters**: `github-mention-assign` watches `acme/api-service`
-  and `acme/webapp` (not `acme/ios-app`) and combines `mentioned`/`assignees`
-  (`[warp, warp-factory]`) with `labels: ["factory:Acme"]` using AND—items must
-  carry the factory label before a mention or assignment triggers a run.
+  and `acme/webapp` (not `acme/ios-app`) and combines `mentioned` and
+  `assignees` (`[warp, warp-factory]`) with `labels: ["factory:Acme"]` using
+  AND—items must carry the factory label before a mention or assignment
+  triggers a run.
   `github-pr-closed-or-merged` watches all three repositories for labeled pull
   requests so iOS pull requests are verified on merge too.
 

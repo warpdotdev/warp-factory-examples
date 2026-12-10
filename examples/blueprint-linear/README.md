@@ -31,15 +31,15 @@ not by the order of YAML blocks in `factory.yaml`.
 
 1. Copy this directory into a repository you control and follow
    [Use an example](../../README.md#use-an-example).
-2. Keep `repositories: []` for this text-only workflow—no repository checkout,
+2. Keep `repositories: []` for this text-only workflow. No repository checkout,
    integration, secret, or toolchain is required.
 3. Change `extract.to` or add stages in `factory.yaml` to extend the sequence.
-   Existing tasks keep their original blueprint, so start a new task after
-   applying edits.
+   Existing work items keep their original blueprint, so start a new work item
+   after applying edits.
 
 ## Try the sequence
 
-After applying the definition, start a new task with the foreman and send:
+After applying the definition, start a new work item with the foreman and send:
 
 ```text
 Prepare an incident handoff from these notes. Do not access external data or publish it.

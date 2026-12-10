@@ -21,11 +21,11 @@ ui-verification/
 
 ## How it works
 
-- **Built-in browser and computer use**: `model: auto` selects the Warp Agent
+- **Built-in browser and Computer Use**: `model: auto` selects the Warp Agent
   harness, whose cloud sandboxes include Chromium and Playwright out of the
-  box—no extra factory-file field is required. Third-party harnesses do not
-  integrate with Warp's computer-use tools, though a foreman on another harness
-  can delegate visual checks to a Warp Agent verifier.
+  box, with no extra factory-file field required. Supported third-party
+  harnesses (Claude Code, Codex, and Pi) also support Computer Use in cloud
+  runs.
 - **Two verification modes**: `pr-needs-ui-check` checks a pull request's UI
   changes; `issue-needs-repro` reproduces a reported issue.
 - **Visual evidence**: The worker captures screenshots and recordings during

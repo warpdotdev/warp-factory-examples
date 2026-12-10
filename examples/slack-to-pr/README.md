@@ -31,9 +31,10 @@ slack-to-pr/
   vague), delegates implementation to `implementer`, and posts the pull request
   link and verification summary back in that thread.
 - **Thread follow-ups**: Plain replies in a thread that already has an active
-  task continue the same work without needing another `@`-mention. To require
-  an `@`-mention on replies too, set `slack.autoRespondToThreadReplies: false`
-  under `integrations` in `factory.yaml`.
+  work item continue the same work without needing another `@`-mention. To
+  require an `@`-mention on replies too, set
+  `slack.autoRespondToThreadReplies: false` under `integrations` in
+  `factory.yaml`.
 - **Additional filters**: `app_mention` also supports `users` and `keywords`
   (combined with AND). Avoid adding a `message_posted` trigger on the same
   channel, since a channel mention emits both events.

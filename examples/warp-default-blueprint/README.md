@@ -68,7 +68,7 @@ paths defined in `factory.yaml`:
 
 - `foreman` (`gpt-6-1-sol-high`): The single user-facing contact for the
   factory. Routes incoming requests, relays clarifying questions and approval
-  asks, hands off reviewed pull requests, and closes out completed tasks.
+  asks, hands off reviewed pull requests, and closes out completed work items.
 - `task-worker` (`gpt-6-1-sol-high`): Owns change requests end to end across
   `triage`, `spec`, `implement`, and `review`. Keeps the same conversation,
   branch, and pull request across revisions and self-reviews before handoff.

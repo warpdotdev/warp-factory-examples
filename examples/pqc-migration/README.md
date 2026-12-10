@@ -34,10 +34,10 @@ The blueprint in `factory.yaml` runs six stages: `intake` → `inventory` →
 `plan` → `demonstrate` → `review` → `handoff`.
 
 - **Inventory (`inventory`)**: `auditor` uses `pqc-crypto-inventory` to catalog
-  TLS, key exchange, signing/certificates, and symmetric/hashing usage with
-  file paths and line numbers, alongside long-lived data exposure and external
-  compatibility constraints. Monthly scheduled runs stop after handoff without
-  opening a code pull request.
+  TLS, key exchange, signing and certificates, and symmetric ciphers and
+  hashing usage with file paths and line numbers, alongside long-lived data
+  exposure and external compatibility constraints. Monthly scheduled runs stop
+  after handoff without opening a code pull request.
 - **Phased plan and mandatory gate (`plan`)**: `planner` uses
   `pqc-migration-plan` to commit `docs/pqc/migration-plan.md` to a draft pull
   request (Phase 1: crypto agility, Phase 2: hybrid ML-KEM key exchange with
@@ -55,7 +55,7 @@ The blueprint in `factory.yaml` runs six stages: `intake` → `inventory` →
 - **Triggers**: Starts from GitHub issues labeled `pqc-migration`, Slack
   mentions in `your-security-channel`, or the monthly cron schedule. Follow-up
   GitHub mentions and assignments in `github-mention-assign` require both
-  `mentioned`/`assignees: [warp, warp-factory]` and
+  `mentioned` or `assignees` (`[warp, warp-factory]`) and
   `labels: ["factory:PqcMigration"]`.
 
 ## Customize the example

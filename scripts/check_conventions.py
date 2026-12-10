@@ -19,8 +19,8 @@ Structure
     directory rename can't leave dangling links behind
 
 Terminology (see CONTRIBUTING.md)
-  - "roster" and "agent set" are not product terms; the five agents are
-    "the default agents"
+  - "roster" and "agent set" are not product terms; the three default
+    blueprint workers are "the default agents"
   - "Oz" appears only as the `oz` CLI binary in commands and the literal
     `type: oz` schema value, never in prose
   - "Warp Factories" is the infrastructure platform, written in full; an individual "factory"
@@ -226,9 +226,6 @@ def markdown_files(root: Path) -> list[Path]:
 def check_example_links(root: Path, problems: list[str]) -> None:
     known = {d.name for d in example_dirs(root)}
     for path in markdown_files(root):
-        rel_parts = path.relative_to(root).parts
-        if rel_parts and rel_parts[0] == "specs":
-            continue
         for match in re.finditer(r"(?<![a-z0-9-])examples/([a-z0-9][a-z0-9-]*)", path.read_text()):
             name = match.group(1)
             if name not in known:
