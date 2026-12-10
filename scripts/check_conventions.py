@@ -19,8 +19,8 @@ Structure
     directory rename can't leave dangling links behind
 
 Terminology (see CONTRIBUTING.md)
-  - "roster" and "agent set" are not product terms; the three default
-    blueprint workers are "the default agents"
+  - "roster" and "agent set" are not product terms; refer to the three workers
+    in "the default blueprint" instead
   - "Oz" appears only as the `oz` CLI binary in commands and the literal
     `type: oz` schema value, never in prose
   - "Warp Factories" is the infrastructure platform, written in full; an individual "factory"

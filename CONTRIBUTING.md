@@ -42,7 +42,7 @@
     in full. An individual **factory** is a lowercase common noun describing
     the workflows a customer configures, not a team of agents. Verbatim product
     strings are quoted as they ship even when they break the rule (the
-    setup wizard renders "<Factory name> Foreman Agent").
+    setup wizard renders "<Factory name> Foreman").
   - **Factory Blueprints** is the feature name; use lowercase `blueprint` or
     `blueprints` for individual definitions once context is clear.
   - **Factory Workers** is the feature name; use lowercase `worker` or
