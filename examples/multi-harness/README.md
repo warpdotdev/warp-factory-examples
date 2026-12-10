@@ -68,4 +68,5 @@ the shared setup procedure.
 3. Replace `acme/api-service` in `factory.yaml` and
    `automations/issue-labeled/automation.md` with your repository.
 4. Adjust worker harnesses and models as needed (note that `reasoningLevel` is
-   only valid on harnesses whose model catalog defines reasoning levels).
+   not supported on `oz` and is optional on third-party harnesses: `claude`,
+   `codex`, and `pi`).

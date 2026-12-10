@@ -95,9 +95,11 @@ the shared setup procedure.
 
 ### Use Jira instead of Linear
 
-A factory attaches Linear or Jira, not both. To switch to Jira:
+This example uses Linear, though a factory can attach Jira, Linear, or both.
+To switch this example to Jira:
 
-1. Replace `- type: linear` with `- type: jira` in `factory.yaml`.
+1. Replace `- type: linear` with `- type: jira` in `factory.yaml` (or keep
+   both entries if you use both trackers).
 2. Replace `automations/linear-agent-sessions/` with a `jira` /
    `agent_session_created` automation filtered by `project_keys`.
 3. Update tracker references in the `triage` stage and `workers/triage/worker.md`.
