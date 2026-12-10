@@ -80,9 +80,9 @@ paths defined in `factory.yaml`:
 
 Out of the box, the factory connects to GitHub, Linear, and Slack:
 
-- **GitHub**: All five GitHub triggers require the configured repository and
-  factory label. They start work when an issue gets the factory label or when
-  the factory is @-mentioned or assigned on an already-labeled issue or pull
+- **GitHub**: All GitHub triggers require the configured repository and factory
+  label. They start work when an issue gets the factory label or when the
+  factory is @-mentioned or assigned on an already-labeled issue or pull
   request; route labeled pull requests straight to `review`; route submitted
   reviews on labeled pull requests back to `implement` for revisions; and close
   out the owning work after merge once all deliverables have landed, ignoring
