@@ -1,95 +1,62 @@
 # Version a GitHub skill
 
-Keep a shared GitHub skill in your factory definition and review its updates
-in pull requests. One foreman uses the skill for explicit requests in one
-repository. No automations start work in the background.
+Version a shared GitHub skill directly inside your factory repository so you
+can review skill updates in pull requests. One foreman handles explicit
+requests in one repository with no background automations.
 
-This version is a historical baseline. It copies the default GitHub skill
-from before managed GitHub MCP support was added. It is not the current
-default and does not support MCP-only runs. Use it to inspect the starting
-point for a skill migration, not to bypass current runtime restrictions.
+This example includes a pre-MCP baseline of the GitHub skill (`gh` CLI based)
+so you can inspect or diff a skill migration in Git history. It is not the
+current default skill and does not support MCP-only runtimes.
 
-## Directory structure
+## File structure
 
 ```text
-factory.yaml
-workers/
-  foreman/worker.md
-runners/
-  linux-small.yaml
-skills/
-  github/
-    SKILL.md
-    scripts/resolve-threads
+github-skill/
+├── factory.yaml                             # Repository, alias, and default worker settings
+├── workers/
+│   └── foreman/worker.md                    # Single foreman worker that handles explicit requests
+├── skills/
+│   └── github/                              # Shared GitHub skill loaded by all workers
+│       ├── SKILL.md                         # CLI-based GitHub PR, branch, and review workflow
+│       └── scripts/resolve-threads          # Helper script to reply to and resolve PR review threads
+└── runners/
+    └── linux-small.yaml                     # Linux sandbox (2 vCPUs, 4 GB RAM, node:22-bookworm-slim)
 ```
 
-The `skills/` directory makes the skill available to every agent in the
-factory. The helper posts replies and resolves review threads through
-`gh`; do not run it in an MCP-only runtime.
+## How it works
 
-## Use this example
+Placing a skill under `skills/` makes it available to every worker in the
+factory. Here, `skills/github/SKILL.md` and `skills/github/scripts/resolve-threads`
+use the `gh` CLI for pull request operations and review-thread resolution.
 
-Follow the repository's [setup instructions](../../README.md#use-an-example).
-After setup, send the foreman an explicit request, such as:
-
-> Read pull request #42 in the configured repository. Summarize the requested
-> changes, all three feedback surfaces, and the current CI state. Do not
-> change the pull request.
-
-Replace the number with a pull request in your repository. The agent should
-return its findings and any missing evidence. This baseline requires a
-supported legacy runtime with configured GitHub CLI access. If the runtime
-requires managed MCP, update the skill before testing GitHub operations.
+To review a skill migration cleanly, commit this baseline first, then update
+`skills/github/` in a separate pull request while leaving `factory.yaml`,
+`workers/`, and `runners/` unchanged. When migrating to managed GitHub MCP,
+confirm that API calls use the managed tools, Git still pushes branches, and
+restricted runs do not fall back to the CLI.
 
 ## Customize the example
 
-1. Replace `acme/api-service` in `factory.yaml` with a repository that your
-   Warp team's GitHub installation can access.
-2. Connect the required GitHub integration and confirm that the run has
-   access to the repository.
-3. Set `alias` to the handle you want to use for the foreman.
-4. Replace the runner's `dockerImage` with an image for your stack. This
-   baseline needs Git, `gh`, `jq`, Python 3, and the repository's build and
-   test tools. The committed Node image is a starting point, not a complete
-   toolchain for the skill.
-5. Confirm that the runtime permits legacy CLI access and supplies its
-   credentials. Do not add tokens to these files or replace restricted
-   runtime credentials. Keep this version for comparison only if legacy
-   access is unavailable.
-6. Optionally, change `workerDefaults.model` to another Warp Agent model ID.
+Copy the entire `github-skill` directory into your own repository before making
+these changes. See [Use an example](../../README.md#use-an-example) for the
+shared setup procedure.
 
-## Compare an update
+1. Replace `acme/api-service` in `factory.yaml` with a repository your Warp
+   team's GitHub installation can access.
+2. Set `alias` in `factory.yaml` to the handle you want for the foreman.
+3. Replace `dockerImage` in `runners/linux-small.yaml` with an image that
+   includes Git, `gh`, `jq`, Python 3, and your repository's build and test
+   tools.
+4. Confirm your runtime permits GitHub CLI access and supplies its credentials
+   (do not add tokens to these files). If your runtime requires managed MCP,
+   update `skills/github/` before running GitHub operations.
+5. Optionally, set `workerDefaults.model` to a specific Warp Agent model ID.
 
-Keep this baseline in Git history, then update `skills/github/` in a
-separate pull request. Leave the factory, agent, and runner unchanged so
-reviewers can focus on the skill migration.
+## Try the example
 
-For a managed GitHub MCP update, check that API operations use the managed
-tools, ordinary Git still publishes branches, and restricted runs cannot
-fall back to the CLI. Updating these files does not enable a server feature
-flag or make MCP tools available.
+After setup, send the foreman an explicit request (replacing `#42` with a real
+pull request in your repository):
 
-## Snapshot provenance
-
-`skills/github/SKILL.md` and `skills/github/scripts/resolve-threads` are
-unchanged copies from `logic/factorysource/defaults/skills/github/` in
-`warpdotdev/warp-server` at commit
-`249c621bc8f0e001bcffd8413d63f5b26f539249`. File modes are also preserved.
-The skill's Git blob is `ea7f0d6e436bc596fe11f8d423b7c801f5ec4013`.
-
-Maintainers with access to that source repository can check the copies.
-From this repository's root, set `WARP_SERVER` to a local checkout that
-contains the pinned commit, then run:
-
-```bash
-SOURCE_REF=249c621bc8f0e001bcffd8413d63f5b26f539249
-SOURCE_DIR=logic/factorysource/defaults/skills/github
-for file in SKILL.md scripts/resolve-threads; do
-  git -C "$WARP_SERVER" show "$SOURCE_REF:$SOURCE_DIR/$file" \
-    | cmp - "examples/github-skill/skills/github/$file" || break
-done
-```
-
-No output means both files match. This checks content, not runtime behavior.
-The copied skill is exempt from the repository's terminology check so that
-the source stays exact; the README and agent prompt are not exempt.
+> Read pull request #42 in the configured repository. Summarize the requested
+> changes, all three feedback surfaces, and the current CI state. Do not change
+> the pull request.

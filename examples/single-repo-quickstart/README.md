@@ -1,50 +1,37 @@
 # Single-repo quickstart
 
 Turn labeled GitHub issues into pull requests in a single repository. When a
-maintainer labels an issue `factory-ready`, the foreman routes it to an
-implementation agent, which opens a pull request. A human reviews and merges
-the pull request.
+maintainer adds the `factory-ready` label to an issue, the foreman hands it off
+to an implementation worker, which opens a pull request for human review and
+merge.
+
+## File structure
+
+```text
+single-repo-quickstart/
+├── factory.yaml                             # Repository, alias, and shared worker defaults
+├── workers/
+│   ├── foreman/worker.md                    # Receives issues, delegates implementation, posts updates
+│   └── implementer/worker.md                # Implements the requested change and opens a pull request
+├── automations/
+│   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
+└── runners/
+    └── linux-small.yaml                     # Linux sandbox (2 vCPUs, 4 GB RAM, node:22-bookworm-slim)
+```
 
 ## How it works
 
-- A factory needs only `factory.yaml` and at least one worker. Exactly one
-  worker must be the foreman (`workerRole: FOREMAN`, alias `MAIN`).
-- Resources are named by their paths. A worker's or automation's name is its
-  directory name, and a runner's name is its file name, so none of them need a
-  `name` field.
-- Both workers inherit `model` and `runner` from `workerDefaults` in
-  `factory.yaml`, so neither worker declares them.
-- One automation starts work from an event. Its trigger names a provider and
-  an event (GitHub's `issue_labeled`) and filters to issues labeled
-  `factory-ready`.
-- One Linux runner gets its toolchain from its Docker image rather than from
-  `setupCommands`. See [Runner configuration](#runner-configuration).
-
-## Directory structure
-
-```
-factory.yaml
-workers/
-  foreman/worker.md        FOREMAN, routes work and reports back
-  implementer/worker.md    IMPLEMENT, turns an issue into a PR
-automations/
-  issue-labeled/automation.md   github/issue_labeled, filtered to factory-ready
-runners/
-  linux-small.yaml        2 vCPU / 4 GB, node:22-bookworm-slim
-```
-
-## Runner configuration
-
-This example uses one runner with 2 vCPUs, 4 GB of memory, and the
-`node:22-bookworm-slim` image. It illustrates two rules for Linux runners:
-
-- Every Linux runner must declare `platform.linux.dockerImage`. The image
-  provides the toolchain, so choose one that already includes your language
-  instead of installing it with `setupCommands` on every run.
-- Linux instance shapes must be powers of two.
-
-To use a different toolchain, replace the image with one that your repository
-builds with.
+- **Intake**: `automations/issue-labeled/automation.md` listens for GitHub
+  issues in `acme/api-service` labeled `factory-ready` and sends the issue to
+  the foreman.
+- **Delegation**: The foreman restates the deliverable, coordinates
+  implementation with `implementer`, and posts progress comments on the issue.
+- **Shared defaults**: Both workers inherit `model: auto` and `runner:
+  linux-small` from `workerDefaults` in `factory.yaml`.
+- **Runner**: `runners/linux-small.yaml` provides a 2-vCPU, 4 GB Linux sandbox
+  using `node:22-bookworm-slim`. Linux runners take their toolchain from
+  `platform.linux.dockerImage` (and use power-of-two instance shapes), so pick
+  an image that already includes your project's language and tools.
 
 ## Customize the example
 
@@ -53,11 +40,13 @@ before making these changes. See [Use an example](../../README.md#use-an-example
 for the shared setup procedure.
 
 1. Replace `acme/api-service` in `factory.yaml` and
-   `automations/issue-labeled/automation.md` with a repository that your Warp
-   team's GitHub installation can access.
-2. Set `alias` to the handle that people use to @-mention the foreman.
-3. Replace the runner's `dockerImage` with an image for your stack.
-4. Optionally, change `workerDefaults.model` to any Warp Agent model ID.
+   `automations/issue-labeled/automation.md` with a repository your Warp team's
+   GitHub installation can access.
+2. Set `alias` in `factory.yaml` to the handle people use to @-mention the
+   foreman.
+3. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
+   stack.
+4. Optionally, set `workerDefaults.model` to a specific Warp Agent model ID.
 
 For triage, committed-spec approval, and independent review of revisions, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

@@ -1,25 +1,41 @@
 # Two stages in order
 
-Turn incident notes into a handoff with a linear blueprint:
+Turn incident notes into a structured handoff using a two-stage blueprint:
 `start → extract → handoff → end`.
 
-All procedures live in [`factory.yaml`](factory.yaml). The only other
-definition file, [`workers/foreman/worker.md`](workers/foreman/worker.md), declares
-the foreman required by this complete factory root. Both stages run in that
-foreman's conversation. There are no additional workers, automations, skills, or
-runners to configure. The factory attaches no repositories.
+## File structure
+
+```text
+blueprint-linear/
+├── factory.yaml              # Defines the two ordered stages and their prompts
+└── workers/
+    └── foreman/worker.md     # Runs both stages in a single conversation
+```
+
+## How it works
+
+All stage procedures live in [`factory.yaml`](factory.yaml), and the foreman
+runs both stages in one conversation with no attached repositories,
+automations, skills, or runners:
+
+1. **`extract`**: Pulls the start time, recovery time, customer impact, and
+   known or missing cause from the supplied incident notes without inferring
+   unconfirmed facts.
+2. **`handoff`**: Formats those extracted facts into a handoff with Timeline,
+   Impact, and Open questions headings and returns it in the conversation.
+
+Stage order is controlled by `blueprint.start.to` and each stage's `to` field,
+not by the order of YAML blocks in `factory.yaml`.
 
 ## Customize the example
 
-<!-- terminology-allow-begin -->
-- Confirm Factory Blueprints access for your team before applying and running
-  this example.
-<!-- terminology-allow-end -->
-- Copy this directory into a definition repository you control. Follow the
-  [repository setup instructions](../../README.md#use-an-example), including
-  validation and application, before testing.
-- Keep `repositories: []` for this text-only task. No repository checkout,
-  integration, secret, or project toolchain is needed by the stage procedures.
+1. Copy this directory into a repository you control and follow
+   [Use an example](../../README.md#use-an-example).
+2. Keep `repositories: []` for this text-only workflow—no repository checkout,
+   integration, secret, or toolchain is required.
+3. Change `extract.to` or add stages in `factory.yaml` to extend the sequence.
+   Existing tasks keep their original blueprint, so start a new task after
+   applying edits.
 
 ## Try the sequence
 
@@ -32,15 +48,7 @@ latest deployment at 09:25 UTC, and checkout recovered at 09:28 UTC.
 The cause has not been confirmed.
 ```
 
-Inspect the stage history: `extract` must finish before `handoff` starts.
-The final message must include the supplied timeline, checkout timeouts as
-the impact, and the unconfirmed cause under Open questions. It must not
-identify the deployment as the proven cause or claim that content was posted
-elsewhere.
-
-Change `extract.to` to change what follows extraction. Moving stage blocks
-within the YAML does not change their order. After applying a changed
-definition, use a new task to test it. Existing tasks keep their blueprint.
-
-If the order is wrong, check `blueprint.start.to` and `extract.to`, then
-confirm which applied revision the task used.
+In the stage history, `extract` should finish before `handoff` starts. The
+final message should list the supplied timeline, checkout timeouts as the
+impact, and the unconfirmed cause under Open questions, without blaming the
+deployment or claiming it published the handoff elsewhere.
