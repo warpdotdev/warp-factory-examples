@@ -1,9 +1,9 @@
 schemaVersion: v1alpha1
 name: warp-default-blueprint
 description: >-
-  The default blueprint Warp seeds when you create a factory, with its three
-  workers, inline stage prompts, skills, automations, scorers, and standard
-  Linux runner reproduced from warp-server.
+  Warp's default multi-stage blueprint for GitHub, Linear, and Slack, with a
+  foreman, task worker, researcher, shared skills, automations, scorers, and a
+  Linux runner.
 alias: Warp Defaults
 repositories:
   - owner: acme

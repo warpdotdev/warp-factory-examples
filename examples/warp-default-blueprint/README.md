@@ -1,72 +1,112 @@
 # Warp's default blueprint
 
-This example reproduces the default blueprint factory that Warp seeds when you
-create a new factory, exported from `warp-server` at commit
-`92fa2019b97ca9d90d368216e84fb7f22971f77f` (December 4, 2026) for the
-GitHub + Linear + Slack integration composition.
+This example is Warp's default multi-stage blueprint for GitHub, Linear, and
+Slack. It answers codebase questions through read-only research and turns
+change requests into reviewed pull requests with human checkpoints along the
+way. Read the files to see how Warp's defaults work out of the box, or copy the
+directory into your own repository to customize and version it.
 
-Explore the files to see how Warp's shipped foreman, task worker, researcher,
-blueprint stages, skills, automations, and scorers fit together, or copy the
-example into your own repository to customize and version it.
+## File structure
 
-## Default workers
+```text
+warp-default-blueprint/
+├── factory.yaml                                    # Repositories, integrations, defaults, and blueprint workflow
+├── workers/
+│   ├── foreman/worker.md                           # Talks with users, routes requests, relays questions and PRs
+│   ├── task-worker/worker.md                       # Runs triage, spec, implement, and review for changes
+│   └── researcher/worker.md                        # Answers bounded read-only questions with citations
+├── skills/                                         # Shared instructions loaded by workers on demand
+│   ├── code-quality/SKILL.md                       # Code quality standard for implementation and review
+│   ├── code-review/SKILL.md                        # Review criteria, severities, and finding format
+│   ├── pre-work-checks/SKILL.md                    # Existing-work discovery and scoping checklist
+│   ├── ui-verification/SKILL.md                    # Visual proof standard for UI changes
+│   ├── github/                                     # GitHub PR, branch, and review-thread workflow
+│   │   ├── SKILL.md
+│   │   └── scripts/resolve-threads                 # Helper to reply to and resolve PR review threads
+│   ├── linear/SKILL.md                             # Linear issue tracking and agent-session updates
+│   └── slack/SKILL.md                              # Slack thread communication and formatting
+├── automations/                                    # Event triggers that start or resume factory runs
+│   ├── GitHub issue labeled/automation.md          # Starts work when an issue gets the factory label
+│   ├── GitHub mentions and assignments/automation.md # Starts work on @-mentions or assignments on labeled items
+│   ├── GitHub PR labeled/automation.md             # Routes labeled PRs directly to the review stage
+│   ├── GitHub PR review submitted/automation.md    # Routes submitted PR reviews back to implement
+│   ├── GitHub PR closed or merged/automation.md    # Closes out owning work after merge; ignores unmerged closes
+│   ├── Linear agent sessions/automation.md         # Starts work from Linear agent sessions in one team
+│   ├── Slack app mentions/automation.md            # Starts work when someone @-mentions the factory
+│   └── Slack DMs/automation.md                     # Starts work from direct messages to the factory
+├── scorers/                                        # Automated rubrics that evaluate completed runs
+│   ├── Code Quality/scorer.md                      # Evaluates implementation stage output
+│   ├── Efficiency/scorer.md                        # Evaluates task-worker and foreman efficiency
+│   ├── Procedure Compliance/scorer.md              # Checks adherence to stage procedures
+│   ├── Stage Transition Compliance/scorer.md       # Checks valid blueprint stage transitions
+│   ├── Task Compliance/scorer.md                   # Checks whether the final output meets the request
+│   └── Verbosity/scorer.md                         # Checks concise communication
+└── runners/
+    └── linux-standard.yaml                         # Default Linux sandbox (4 vCPUs, 8 GB RAM, ubuntu:24.04)
+```
 
-Each worker's directory name, role, default model, and description are copied
-from `warp-server`:
+## How it works
 
-- `foreman` (`workerRole: FOREMAN`, model `gpt-6-1-sol-high`): "Facilitates
-  user communication and relays requests to the lifecycle worker and the
-  researcher."
-- `task-worker` (default custom role, model `gpt-6-1-sol-high`): "Owns an
-  assigned task through the lifecycle stages and puts its gates and questions
-  to the user through the foreman."
-- `researcher` (default custom role, model `gpt-6-1-sol-low`): "Answers one
-  bounded informational question with cited, read-only findings for the foreman
-  to relay."
+Every incoming request arrives at the foreman, which routes it down one of two
+paths defined in `factory.yaml`:
 
-During setup, Warp names these workers `"<Factory name> Foreman"`,
-`"<Factory name> Task-Worker"`, and `"<Factory name> Researcher"`. This example
-uses short directory slugs (`foreman`, `task-worker`, `researcher`) to match
-every other example in this repository.
+- **Questions (`research`)**: Bounded informational questions ("how does X
+  work?", "do we support Y?") go to the researcher. It inspects your
+  repositories read-only and returns a cited answer for the foreman to relay.
+  If the question turns out to need a code change or tracked work, it escalates
+  to `work`.
+- **Changes (`work`)**: Change requests, bug reports, tracked issues, and pull
+  request reviews go to the task worker, which moves them through four stages:
+  `triage`, `spec`, `implement`, and `review`. The blueprint pauses for human
+  input at three gates: `scoping` when requirements are unclear, `approval`
+  before implementing a spec, and `handoff` when a reviewed pull request is
+  ready for a human to merge. Requests can also enter directly at `spec`,
+  `implement`, or `review` when earlier stages are unnecessary—for example,
+  when you label an existing pull request for review.
 
-## Blueprint structure
+## Workers
 
-The top-level `blueprint:` block in `factory.yaml` uses `foreman` as its
-top-level worker and routes incoming requests to one of two top-level stages:
+- `foreman` (`gpt-6-1-sol-high`): The single user-facing contact for the
+  factory. Routes incoming requests, relays clarifying questions and approval
+  asks, hands off reviewed pull requests, and closes out completed tasks.
+- `task-worker` (`gpt-6-1-sol-high`): Owns change requests end to end across
+  `triage`, `spec`, `implement`, and `review`. Keeps the same conversation,
+  branch, and pull request across revisions and self-reviews before handoff.
+- `researcher` (`gpt-6-1-sol-low`): Answers bounded questions about your
+  repositories with file, commit, or link citations without modifying code,
+  issues, or threads.
 
-- `research` (`worker: researcher`): handles bounded informational questions
-  and either delivers a cited answer (`end`) or escalates to `work`.
-- `work` (`worker: task-worker`): owns change requests, tracked issues, and
-  pull request reviews through four nested stages (`triage`, `spec`,
-  `implement`, and `review`), with human gates for `scoping` (on `triage`,
-  `spec`, and `implement`), `approval` (on `spec`), and `handoff` (on `work`).
+## Triggers and integrations
 
-Live Warp exports store each leaf stage prompt in `stages/<stage>.md` and
-reference it with `prompt: { file: stages/<stage>.md }`. This snapshot inlines
-the exact seeded text under each stage's `prompt:` field in `factory.yaml`
-because `scripts/validate_factory_files.py` does not yet upload `stages/*.md`.
+Out of the box, the factory connects to GitHub, Linear, and Slack:
 
-## Included resources
+- **GitHub**: All GitHub triggers require the configured repository and factory
+  label. They start work when an issue gets the factory label or when the
+  factory is @-mentioned or assigned on an already-labeled issue or pull
+  request; route labeled pull requests straight to `review`; route submitted
+  reviews on labeled pull requests back to `implement` for revisions; and close
+  out the owning work after merge once all deliverables have landed, ignoring
+  pull requests closed without merging.
+- **Linear**: Starts work from Linear agent sessions in one configured team.
+- **Slack**: Starts work from direct messages and @-mentions in channels.
 
-This snapshot includes the full `BuildDefaultFactorySource` output for GitHub,
-Linear, and Slack:
+If you do not use Linear or Slack, remove its entry under `integrations` in
+`factory.yaml`, delete its skill folder under `skills/`, and delete its
+automations under `automations/`.
 
-- **Shared resources** (included regardless of integrations):
-  - `skills/`: `code-quality`, `code-review`, `pre-work-checks`,
-    `ui-verification`
-  - `scorers/`: `Code Quality` (targets `stages: [implement]`), plus
-    `Efficiency`, `Task Compliance`, `Procedure Compliance`, `Verbosity`, and
-    `Stage Transition Compliance` (target `workers: [task-worker, foreman]`)
-  - `runners/linux-standard.yaml`: 4 vCPUs, 8 GB memory, `ubuntu:24.04`
-- **Integration-dependent resources** (selected for GitHub + Linear + Slack):
-  - `skills/`: `github` (including executable `scripts/resolve-threads`),
-    `linear`, `slack`
-  - `automations/`:
-    - GitHub: `GitHub mentions and assignments`, `GitHub PR closed or merged`,
-      `GitHub PR labeled` (`stage: review`), `GitHub issue labeled`, and
-      `GitHub PR review submitted` (`stage: implement`)
-    - Linear: `Linear agent sessions` (filtered to `your-linear-team`)
-    - Slack: `Slack DMs`, `Slack app mentions`
+## Skills, scorers, and runner
+
+- **Skills (`skills/`)**: Shared playbooks that workers load on demand for
+  pre-work checks, code quality, code review, UI verification, GitHub, Linear,
+  and Slack. Edit any skill to match your team's standards without changing
+  worker prompts.
+- **Scorers (`scorers/`)**: Automated rubrics that classify completed runs on
+  code quality, efficiency, procedure compliance, stage transitions, task
+  compliance, and verbosity. Keep them to benchmark prompt or model changes, or
+  remove any you do not need.
+- **Runner (`runners/linux-standard.yaml`)**: A 4-vCPU, 8 GB Linux sandbox
+  running `ubuntu:24.04`. Swap `dockerImage` for an image that includes your
+  repository's language toolchain and dependencies.
 
 ## Customize the example
 

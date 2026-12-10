@@ -30,6 +30,7 @@ GitHub Projects, custom tracker fields, and other tracker-specific metadata are 
 
 ## Branches and commits
 
+- In managed-MCP mode, use `get_repository(owner, repo)` and read `data.default_branch` when you need the repository's default branch; do not assume `main`. A repository's PR base convention can differ from its default branch.
 - Branch off the repository's base branch. Confirm the base branch from the repository's conventions; do not assume `main`. Capture it once into a variable (e.g. `BASE_BRANCH=develop`) when you check out, and reuse that value for the PR's MCP `base` argument or CLI `--base`.
 - Name factory branches `factory/<short-slug>`.
 - The git identity and GitHub credentials for this run are already configured. Use them as-is; never set or override them, whether through `git config user.*`, `git -c user.*`, `--author`, or the `GIT_AUTHOR_*`/`GIT_COMMITTER_*` environment variables.

@@ -35,8 +35,11 @@ How to produce visual proof when testing a running UI. The mechanics of the tool
 
 ## Refreshing proof on a PR
 
-- When new captures follow an earlier PR body — a rework, a follow-up change, a re-verification — fetch the artifacts again and replace the entire existing managed block with the returned one. The returned block is complete on its own; keep at most one video block and one screenshot block.
-- Stale proof next to fresh proof misleads the reviewer. Carry an earlier capture forward only when it documents a part of the change that the new pass did not touch.
+- Before creating a PR or refreshing its proof, fetch the artifacts and compare both the returned captures and the existing PR media with the final change. The tool returns candidates from the current run, which can include multiple verification passes; it does not select only the latest pass or include every earlier run's still-valid capture.
+- Remove superseded screenshots, recordings, and their captions from the PR body. Do not leave stale proof beside fresh proof with a warning. Carry an earlier capture forward only when it still accurately documents an unchanged part of the final change.
+- Pruning superseded media takes precedence over verbatim-paste instructions. Preserve each kept entry's markdown and URLs verbatim, and consolidate kept entries into at most one video block and one screenshot block, videos first, with managed markers intact. Replace the complete outer managed block; preserve unrelated PR text, plans, attribution, and regression content.
+- If no new captures were made or the fetch returns no media, retain existing proof that is still valid. This does not justify retaining known-stale proof; remove it and report any missing replacement proof without claiming it was captured.
+- Read back the updated PR description and confirm that superseded media is absent and all kept links, captions, and managed markers are intact.
 
 ## On a third-party harness run
 
