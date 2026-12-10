@@ -24,7 +24,8 @@ blueprint:
       worker: foreman
       inputs: >-
         GitHub issue, PR, or assignment event, Slack mention, or monthly
-        scheduled inventory trigger, plus any linked draft PR and task history.
+        scheduled inventory trigger, plus any linked draft PR and work item
+        history.
       outputs: >-
         Scope decision, run mode (scheduled inventory refresh vs. interactive
         migration request), existing PR and approved plan revision when present,
@@ -54,18 +55,18 @@ blueprint:
         certificate and signing paths, and any scope notes from intake.
       outputs: >-
         Structured cryptographic inventory table with file paths and line
-        references across TLS, key exchange, signing/certificates, and
-        symmetric/hash usage, plus long-lived data and external compatibility
-        findings and open questions.
+        references across TLS, key exchange, signing and certificates, and
+        symmetric ciphers and hashing, plus long-lived data and external
+        compatibility findings and open questions.
       prompt: |-
         Use the pqc-crypto-inventory skill. Scan manifests, imports, TLS server
         and client configurations, certificate and JWT signing code, and
         infrastructure or proxy configs in acme/tls-gateway. Catalog every
         finding with exact file paths and line numbers across TLS, key
-        exchange, signing/certificates, and symmetric/hashing. Identify
-        long-lived data exposure (harvest-now, decrypt-later) and external
-        compatibility constraints (partner clients, middleboxes, FIPS or
-        compliance profiles). Surface unknown retention windows or client
+        exchange, signing and certificates, and symmetric ciphers and hashing.
+        Identify long-lived data exposure (harvest-now, decrypt-later) and
+        external compatibility constraints (partner clients, middleboxes, FIPS
+        or compliance profiles). Surface unknown retention windows or client
         constraints explicitly as open questions rather than guessing. Do not
         modify code.
       to:

@@ -1,6 +1,6 @@
 description: >-
   This runner builds and serves the web app. The image provides the Node
-  toolchain, and the computer-use sandbox provides the browser.
+  toolchain, and the Computer Use sandbox provides the browser.
 instanceShape:
   vcpus: 4
   memoryGb: 8

@@ -2,8 +2,8 @@
 name: pqc-crypto-inventory
 description: >-
   Inventory cryptographic dependencies, TLS configurations, key exchange,
-  signing/certificates, symmetric/hash primitives, long-lived data exposure,
-  and external compatibility boundaries across a repository.
+  signing and certificates, symmetric and hash primitives, long-lived data
+  exposure, and external compatibility boundaries across a repository.
 ---
 # PQC cryptographic inventory
 
