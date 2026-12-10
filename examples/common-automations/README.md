@@ -1,45 +1,52 @@
 # Common automations
 
-Run routine maintenance with one agent that starts work without waiting for a
-human request. CI failures, schedules, pushes, and Slack reactions each start
-a scoped job that ends in a report, an issue, or a pull request.
+Run routine repository maintenance with one worker triggered by CI failures,
+weekly schedules, code pushes, and Slack reactions. Each automation defines a
+scoped job that ends in a report, an issue, or a pull request.
+
+## File structure
+
+```text
+common-automations/
+├── factory.yaml                                     # Repository, Slack integration, and worker defaults
+├── workers/
+│   └── maintainer/worker.md                         # Single foreman worker that executes each triggered job
+├── automations/
+│   ├── ci-failure-triage/automation.md              # Triages failed GitHub workflow runs on main
+│   ├── docs-drift-on-push/automation.md             # Checks docs when pushes touch api/** on main
+│   ├── slack-reaction-intake/automation.md          # Creates issues from :ticket: reactions in one Slack channel
+│   └── weekly-dependency-audit/automation.md        # Runs a scheduled dependency audit Mondays at 09:00 UTC
+└── runners/
+    └── linux-standard.yaml                          # Linux sandbox (4 vCPUs, 8 GB RAM, ubuntu:24.04)
+```
 
 ## How it works
 
-- One agent handles work triggered by CI failures, a weekly schedule, code
-  pushes, and Slack reactions.
-- Each automation's message states the job, so the agent prompt stays small.
-- The `integrations` list declares Slack, which the reaction trigger needs.
-
-## Directory structure
-
-```
-factory.yaml
-workers/
-  maintainer/worker.md     FOREMAN, does whatever the trigger asks
-automations/
-  ci-failure-triage/          github/workflow_run_completed, failures on main
-  weekly-dependency-audit/    schedule/cron_fired, Mondays 09:00 UTC
-  docs-drift-on-push/         github/push, main, api/**
-  slack-reaction-intake/      slack/reaction_added, :ticket: in one channel
-runners/
-  linux-standard.yaml     4 vCPU / 8 GB, ubuntu:24.04
-```
+- **One maintenance worker**: `maintainer` handles every automation in this
+  factory. Each automation prompt carries the job's specific instructions, so
+  the worker prompt stays short.
+- **Four trigger types**: Demonstrates GitHub workflow failures
+  (`workflow_run_completed`), GitHub pushes (`push` filtered to `api/**`),
+  scheduled cron runs (`cron_fired`), and Slack reactions (`reaction_added`).
+- **Slack integration**: `factory.yaml` declares `slack` under `integrations`
+  so the reaction trigger can receive events and reply in Slack.
 
 ## Customize the example
 
-1. Replace `acme/api-service` in `factory.yaml` and both GitHub automations
-   (`ci-failure-triage` and `docs-drift-on-push`).
+Copy the entire `common-automations` directory into your own repository before
+making these changes. See [Use an example](../../README.md#use-an-example) for
+the shared setup procedure.
+
+1. Replace `acme/api-service` in `factory.yaml`, `automations/ci-failure-triage/automation.md`,
+   and `automations/docs-drift-on-push/automation.md` with your repository.
 2. Connect Slack to your Warp team.
-3. Replace `your-intake-channel` in `slack-reaction-intake` with the channel
-   to watch.
-4. Change `emojis` in `slack-reaction-intake` to the reaction your team uses.
-5. Adjust the cron schedule in `weekly-dependency-audit`. Cron is always UTC,
-   so convert your intended local time first.
-6. Adjust the watched `paths` in `docs-drift-on-push` to match your repository.
-7. Adjust the workflow filters in `ci-failure-triage`. The
-   `workflow_run_completed` event also filters by `workflows` if you care only
-   about specific ones.
-8. Optionally, split automations across workers as they grow. An automation's
-   `worker:` field routes to any declared worker, and each automation can also
-   override `model` and `runner`.
+3. Replace `your-intake-channel` and `emojis` in
+   `automations/slack-reaction-intake/automation.md` with the channel and
+   reaction your team uses.
+4. Adjust the cron schedule in `automations/weekly-dependency-audit/automation.md`
+   (cron times are in UTC).
+5. Adjust the watched `paths` in `automations/docs-drift-on-push/automation.md`
+   and optionally add a `workflows` filter in
+   `automations/ci-failure-triage/automation.md`.
+6. Optionally, split automations across dedicated workers by setting `worker:`
+   (and optional `model` or `runner` overrides) on individual automations.

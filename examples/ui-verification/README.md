@@ -1,43 +1,47 @@
 # UI verification
 
-Verify UI behavior in a browser with a single agent. When you label a pull
-request `needs-ui-check`, the agent runs the app, exercises the change, and
-posts evidence. When you label an issue `needs-repro`, the agent tries to
-reproduce the reported bug the same way.
+Verify UI behavior in a real browser with a single worker. Label a pull request
+`needs-ui-check` to have the worker run your app, exercise the change, and post
+visual proof. Label an issue `needs-repro` to have it reproduce a reported bug
+the same way.
+
+## File structure
+
+```text
+ui-verification/
+├── factory.yaml                             # Repository, alias, and Warp Agent defaults
+├── workers/
+│   └── verifier/worker.md                   # Single foreman worker that runs the app and captures proof
+├── automations/
+│   ├── pr-needs-ui-check/automation.md      # Triggers on PRs labeled needs-ui-check
+│   └── issue-needs-repro/automation.md      # Triggers on issues labeled needs-repro
+└── runners/
+    └── linux-app.yaml                       # Linux sandbox (4 vCPUs, 8 GB RAM, node:22-bookworm-slim)
+```
 
 ## How it works
 
-- Computer use is a capability of the Warp Agent harness, which
-  `model: auto` selects in this example. Cloud runs on that harness include
-  a Chromium browser and the Playwright CLI in every sandbox. No
-  factory-file field is required to enable computer use.
-- Third-party harnesses don't integrate with Warp's computer-use tools.
-  The `computerUseModel` setting has no effect under them. A foreman on
-  another harness can still delegate to a verifier on the Warp Agent harness.
-- Labels trigger the factory, with one automation for each mode: verifying a
-  pull request and reproducing an issue.
-- The deliverable is evidence. The agent saves the screenshots and recordings
-  it captures on its run, and it links them from the comment it posts.
-
-## Directory structure
-
-```
-factory.yaml
-workers/
-  verifier/worker.md       FOREMAN, runs the app and verifies visually
-automations/
-  pr-needs-ui-check/automation.md   github/pull_request_labeled, needs-ui-check
-  issue-needs-repro/automation.md   github/issue_labeled, needs-repro
-runners/
-  linux-app.yaml          4 vCPU / 8 GB, node:22-bookworm-slim
-```
+- **Built-in browser and computer use**: `model: auto` selects the Warp Agent
+  harness, whose cloud sandboxes include Chromium and Playwright out of the
+  box—no extra factory-file field is required. Third-party harnesses do not
+  integrate with Warp's computer-use tools, though a foreman on another harness
+  can delegate visual checks to a Warp Agent verifier.
+- **Two verification modes**: `pr-needs-ui-check` checks a pull request's UI
+  changes; `issue-needs-repro` reproduces a reported issue.
+- **Visual evidence**: The worker captures screenshots and recordings during
+  the run and links them in its comment on the pull request or issue.
 
 ## Customize the example
 
-1. Replace `acme/webapp` in `factory.yaml` and both automations.
-2. Replace the runner's `dockerImage` with an image that can run your app. The
-   sandbox provides the browser regardless of the image.
-3. Replace the `needs-ui-check` label in `pr-needs-ui-check` and the
-   `needs-repro` label in `issue-needs-repro` with the labels your team uses.
-4. Document the app's run commands in the repository so the agent can find
-   them.
+Copy the entire `ui-verification` directory into your own repository before
+making these changes. See [Use an example](../../README.md#use-an-example) for
+the shared setup procedure.
+
+1. Replace `acme/webapp` in `factory.yaml` and both automations under
+   `automations/` with your repository.
+2. Replace `dockerImage` in `runners/linux-app.yaml` with an image that can run
+   your app (the sandbox supplies the browser regardless of the image).
+3. Replace `needs-ui-check` and `needs-repro` in the automation triggers if
+   your team uses different labels.
+4. Document how to start your app in the repository so the worker can launch it
+   reliably.
