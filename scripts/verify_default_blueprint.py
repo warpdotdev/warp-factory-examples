@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PINNED_REF = "92fa2019b97ca9d90d368216e84fb7f22971f77f"
+PINNED_REF = "9812e3ae236bae8d8f88360b333c79b7f70b5f5d"
 DEFAULT_REPO = "warpdotdev/warp-server"
 DEFAULTS_ROOT = "logic/factorysource/defaults"
 
