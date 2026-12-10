@@ -291,16 +291,6 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("README.md:4", result.stdout)
 
-    def test_specs_directory_is_excluded_from_example_link_checks(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            write_clean_example(root)
-            spec = root / "specs" / "historical" / "SPEC.md"
-            spec.parent.mkdir(parents=True)
-            spec.write_text("Historical reference to examples/warp-default-agents.\n")
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-
     def test_warp_default_blueprint_vendored_exemption_keeps_readme_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

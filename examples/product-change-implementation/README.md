@@ -78,5 +78,5 @@ procedure.
 6. If you store specs outside `docs/specs/`, update the `spec` stage in
    `factory.yaml` and `workers/spec/worker.md` together.
 
-For triage, mobile builds, and Slack/Linear intake, see
+For triage, mobile builds, and Slack and Linear intake, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

@@ -105,8 +105,10 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
    pointing at your repository, branch, and the directory containing
    `factory.yaml`.
 
-After setup, Warp syncs changes pushed to the configured branch once the
-`warp/factory-config` check passes.
+After setup, the `warp/factory-config` check validates pull requests targeting
+the configured branch. When changes are pushed or merged to that branch, Warp
+validates and syncs the definition as one unit, keeping the last valid
+definition if validation fails.
 
 ## Validate an example
 

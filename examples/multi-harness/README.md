@@ -31,7 +31,7 @@ answers, and a human merges the pull request.
   `harness` are mutually exclusive. `workerDefaults` sets `model: auto` for the
   foreman, while `implementer` and `reviewer` each declare a `harness` block
   (`claude` and `codex`) with harness-native model names. Supported harness
-  types are `oz`, `claude` (or `claude-code`), `codex`, `gemini`, and `pi`.
+  types are `oz`, `claude` (or `claude-code`), `codex`, and `pi`.
 - **Cross-family review**: Using a different harness and model family for
   review keeps implementation and review independent.
 - **Per-worker runners**: Supported runner platforms are `linux/x86_64`,
@@ -43,7 +43,7 @@ answers, and a human merges the pull request.
 
 The Claude Code and Codex workers authenticate with team-scoped harness
 API-key secrets (`auth.source: managedSecret`). Create both secrets before
-applying this definition—raw-value secrets and `--personal` secrets are
+applying this definition. Raw-value secrets and `--personal` secrets are
 rejected for factory harness authentication:
 
 ```bash

@@ -7,7 +7,7 @@ Check an existing release note or draft a new one, then loop back through
 
 ```text
 blueprint-revision-loop/
-├── factory.yaml              # Defines conditional entry, draft/check prompts, and loop rules
+├── factory.yaml              # Defines conditional entry, draft and check prompts, and loop rules
 └── workers/
     └── foreman/worker.md     # Runs both stages in one conversation
 ```
@@ -27,19 +27,19 @@ attached repositories, automations, skills, or runners:
   finishing when the note passes. Because one worker runs both stages in one
   conversation, `check` is a self-check rather than an independent review.
 - **Missing facts**: If a required fact is missing, `check` asks for it in the
-  same task instead of inventing claims.
+  same work item instead of inventing claims.
 
 ## Customize the example
 
 1. Copy this directory into a repository you control and follow
    [Use an example](../../README.md#use-an-example).
-2. Keep `repositories: []` and supply release facts directly in each request—no
-   repository checkout, integration, secret, or toolchain is required.
+2. Keep `repositories: []` and supply release facts directly in each request.
+   No repository checkout, integration, secret, or toolchain is required.
 
 ## Try the paths
 
-After applying the definition, send each request as a separate new task to the
-foreman:
+After applying the definition, send each request as a separate new work item to
+the foreman:
 
 | Request | Expected path and result |
 | --- | --- |

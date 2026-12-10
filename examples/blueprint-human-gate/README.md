@@ -7,7 +7,7 @@ audience or cancel: `prepare → audience-choice gate → write → end`.
 
 ```text
 blueprint-human-gate/
-├── factory.yaml              # Defines prepare/write stages and the audience-choice gate
+├── factory.yaml              # Defines prepare and write stages and the audience-choice gate
 └── workers/
     └── foreman/worker.md     # Runs both stages and relays the gate prompt
 ```
@@ -30,12 +30,12 @@ automations, skills, or runners:
 
 1. Copy this directory into a repository you control and follow
    [Use an example](../../README.md#use-an-example).
-2. Keep `repositories: []` and test with fictional incident facts—no repository
+2. Keep `repositories: []` and test with fictional incident facts. No repository
    checkout, integration, secret, or toolchain is required.
 
 ## Try the gate
 
-After applying the definition, start a new task with the foreman and send:
+After applying the definition, start a new work item with the foreman and send:
 
 ```text
 Prepare an incident update. Facts: checkout timed out from 09:10 to 09:28 UTC.
@@ -51,10 +51,10 @@ writing the update yet:
 2. Reply `Use customers.` The gate resolves and `write` returns a customer
    update with the outage times and recovery, omitting `cart-cache` and any
    unconfirmed cause.
-3. In a new task, repeat the request and reply `Use the internal incident
+3. In a new work item, repeat the request and reply `Use the internal incident
    channel.` The update should retain `cart-cache`.
-4. In another new task, repeat the request and reply `Cancel the update.` The
-   workflow should end without running `write`.
+4. In another new work item, repeat the request and reply `Cancel the update.`
+   The workflow should end without running `write`.
 
 A gate collects a human decision; it does not publish the update or grant
 publishing permissions.
