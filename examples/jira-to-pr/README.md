@@ -26,10 +26,11 @@ jira-to-pr/
   matching automation in your workspace, keep `project_keys` disjoint across
   factories. To require an opt-in label as well, add a case-sensitive `labels`
   filter (for example, `labels: [factory-ready]`).
-- **One tracker per factory**: A factory attaches Jira or Linear, not both.
-  Adding the `warp-agent` label in Jira starts a standalone cloud agent run
-  rather than a factory run; assign or mention Warp on the work item to start a
-  factory session.
+- **Agent sessions vs. standalone runs**: Adding the `warp-agent` label in
+  Jira starts a standalone cloud agent run rather than a factory run; assign or
+  mention Warp on the work item to start a factory session. This example
+  attaches Jira alone, though a factory can attach both Jira and Linear when
+  needed.
 - **Session and comment updates**: The foreman reports progress in the Jira
   agent session, delegates implementation to `implementer` (which puts the work
   item key in the branch name and pull request title), and posts a work-item
@@ -55,7 +56,7 @@ shared setup procedure.
    [Jira integration guide](https://docs.warp.dev/factories/integrations/jira/).
    Confirm no duplicate Jira session automation matches the same project.
 4. Have each requester link their Atlassian account to Warp in Jira under
-   **Personal settings** > **Warp**.
+   **profile** > **Personal settings** > **Warp**.
 5. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack, and optionally set `workerDefaults.model` or add a `labels` filter.
 
