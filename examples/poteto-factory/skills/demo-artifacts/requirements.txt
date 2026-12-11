@@ -1,4 +1,4 @@
 PyYAML==6.0.2
 qrcode==8.2
-Pillow==11.3.0
+Pillow==13.0.0
 zxing-cpp==2.3.0
