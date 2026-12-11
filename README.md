@@ -94,9 +94,10 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   upgrade plus test and rescan proof, and pauses at a human gate for breaking
   or unpatched fixes.
 - [`examples/poteto-factory`](examples/poteto-factory):
-  A satirical "enterprise software factory" diagram built as a working
-  three-scope blueprint. Nine workers propose, review, and measure a change to
-  the factory's own definition under bounded loops, then deliver one poteto.
+  End-to-end enterprise software factory with full governance coverage. Nine
+  workers take a strategic request through intake, RFC, architecture, review,
+  evaluation, and sync across three scopes and 20 stages, then deliver a
+  reviewed proposal and a net output of one poteto.
 
 ## Use an example
 
