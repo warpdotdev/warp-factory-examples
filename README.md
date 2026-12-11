@@ -93,6 +93,10 @@ These examples use Warp Factories configuration schema version `v1alpha1`.
   scanner webhook, opens a draft pull request with the smallest supported
   upgrade plus test and rescan proof, and pauses at a human gate for breaking
   or unpatched fixes.
+- [`examples/poteto-factory`](examples/poteto-factory):
+  A satirical "enterprise software factory" diagram built as a working
+  three-scope blueprint. Nine workers propose, review, and measure a change to
+  the factory's own definition under bounded loops, then deliver one poteto.
 
 ## Use an example
 
