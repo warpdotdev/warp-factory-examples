@@ -1,10 +1,14 @@
 # Poteto Factory
 
-Build the satirical "enterprise software factory" diagram from
-[this post](https://x.com/poteto/status/2131281895103385616) as a working
-blueprint. Every node in the diagram is a real stage. Each one does bounded,
-checkable work on the factory's own definition, and the run ends by delivering
-a reviewable proposal and exactly one `poteto.txt`.
+Run an end-to-end enterprise software factory, implemented stage for stage
+from [the reference architecture](https://x.com/poteto/status/2131281895103385616).
+A strategic request moves through intake, twelve stages of specification
+rigor, and a governance sync. Each stage does bounded, checkable work on the
+factory's own definition, and the run delivers its net output: a reviewable
+proposal and exactly one `poteto.txt`.
+
+Use it when a change to your factory definition needs full organizational
+alignment before anyone is asked to adopt it.
 
 ## File structure
 
@@ -54,14 +58,15 @@ poteto-factory/
 
 ## How it works
 
-The blueprint in `factory.yaml` has three scopes that mirror the diagram's
-three boxes. The foreman owns the root and hands each scope to the Demo
-Coordinator, which runs its own stages inline and dispatches the seven named
-role stages to their workers.
+The blueprint in `factory.yaml` has three scopes, one for each division of
+the reference architecture. The foreman owns the root and hands each scope to
+the Demo Coordinator, which runs its own stages inline and dispatches the
+seven named role stages to their workers.
 
 - **Strategic Alignment & Intake (`intake`)**: Records the request and the
   reference post, then inventories and validates the definition as it stands.
-  A bug-only request goes to the Backlog Icebox instead and ends there.
+  A bug-only request is triaged as out of scope, goes to the Backlog Icebox
+  (Est. Q4 2029), and ends there.
 - **Enterprise Software Factory (`enterprise`)**: The orchestrator collects an
   RFC, a prompt assessment, and a whitespace assessment. The meta-architect
   integrates them into one proposal, the spec reviewer reviews the full diff,
@@ -71,7 +76,7 @@ role stages to their workers.
   byte-identical, then returns once through the linter before delivering the
   proposal with one `poteto.txt`.
 
-The joke is in the labels; the work is not:
+The workflow holds every stage to the same operating principles:
 
 - **The subject is the definition itself**: `demo.py init` copies the tracked
   definition into an immutable `baseline/` and an editable `proposal/` in a
@@ -83,10 +88,11 @@ The joke is in the labels; the work is not:
   once the proposal changes.
 - **Loops are bounded and optional**: One child-definition cycle, one reviewer
   correction, one drift pass, and one QR return are allowed per task. No loop
-  runs only because the diagram draws an arrow.
-- **Reference labels are not results**: `99.4% Rigor Score`, `48 attendees`,
-  `Q4 2029`, and `10,000 PRs` appear as display names only. The prompts
-  require measured numbers to be reported separately.
+  runs only because the reference architecture draws an arrow.
+- **Targets are reported separately from measurements**: `99.4% Rigor Score`,
+  `48 attendees`, `Q4 2029`, and `10,000 PRs` are display names taken from the
+  reference architecture. The prompts require measured numbers to be reported
+  separately.
 - **Nothing ships on its own**: No role merges, applies a definition, launches
   a generated child, opens product pull requests, or schedules meetings. The
   spec reviewer's acceptance is advisory, and a person decides whether to
@@ -101,7 +107,8 @@ the shared setup procedure.
 1. Connect GitHub to your Warp team.
 2. Replace `acme/api-service` in `factory.yaml`,
    `workers/Poteto Factory Foreman/worker.md`, and the five files under
-   `automations/`. The demo attaches this repository but does not change it.
+   `automations/`. The workflow attaches this repository but does not change
+   it.
 3. If you change `alias` in `factory.yaml`, update `factory:poteto-factory` in
    the five files under `automations/` and in
    `workers/Poteto Factory Foreman/worker.md` to `factory:<your-alias>`.
