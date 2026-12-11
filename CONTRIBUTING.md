@@ -47,6 +47,9 @@
     `blueprints` for individual definitions once context is clear.
   - **Factory Workers** is the feature name; use lowercase `worker` or
     `workers` when describing files under `workers/` and `workerDefaults`.
+  - **Open Factory Spec** is the proper name of the
+    [open specification](https://github.com/warpdotdev/open-factory-spec)
+    implemented by Warp's factory definition format.
   - Files copied verbatim from elsewhere are exempt; see below.
 <!-- terminology-allow-end -->
 

@@ -14,7 +14,9 @@ Each directory under `examples/` is a complete factory definition. To get
 started, copy an example directory into your repository and follow
 [Use an example](#use-an-example) below.
 
-These examples use Warp Factories configuration schema version `v1alpha1`.
+These examples use Warp Factories configuration schema version `v1alpha1`,
+which implements the
+[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
 
 ## The examples
 
@@ -132,6 +134,11 @@ python3 scripts/validate_factory_files.py examples/single-repo-quickstart
   automation replaces the inherited list rather than merging it.
 - **Skill visibility**: Skills under `skills/` load for every worker in the
   factory; skills under `workers/<name>/skills/` load only for that worker.
+
+For the full file format and resource guides, see the
+[Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/)
+and the
+[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec/blob/main/SPEC.md).
 
 ## License
 
