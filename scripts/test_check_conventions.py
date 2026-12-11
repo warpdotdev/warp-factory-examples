@@ -348,6 +348,23 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("examples/warp-default-blueprint/README.md:1", result.stdout)
 
+    def test_open_factory_spec_proper_name_is_allowed_without_hiding_bare_factory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_example(root)
+            (root / "README.md").write_text(
+                "Warp's format implements the Open Factory Spec.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+            (root / "README.md").write_text(
+                "Warp's format implements the Open Factory Spec for your Factory.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("README.md:1", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

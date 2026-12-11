@@ -30,14 +30,17 @@ answers, and a human merges the pull request.
 - **Per-worker harnesses**: `model` (shorthand for the Warp Agent harness) and
   `harness` are mutually exclusive. `workerDefaults` sets `model: auto` for the
   foreman, while `implementer` and `reviewer` each declare a `harness` block
-  (`claude` and `codex`) with harness-native model names. Supported harness
-  types are `oz`, `claude` (or `claude-code`), `codex`, and `pi`.
+  (`claude` and `codex`) with harness-native model names (see the
+  [Open Factory Spec workers guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/workers.md)).
+  Supported harness types are `oz`, `claude` (or `claude-code`), `codex`, and
+  `pi`.
 - **Cross-family review**: Using a different harness and model family for
   review keeps implementation and review independent.
 - **Per-worker runners**: Supported runner platforms are `linux/x86_64`,
-  `linux/aarch64`, `macos/aarch64`, and `windows/x86_64`. When using
-  `linux/aarch64`, choose a `dockerImage` that publishes an arm64 variant (such
-  as `ubuntu:24.04`).
+  `linux/aarch64`, `macos/aarch64`, and `windows/x86_64` (see the
+  [Open Factory Spec runners guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/runners.md)).
+  When using `linux/aarch64`, choose a `dockerImage` that publishes an arm64
+  variant (such as `ubuntu:24.04`).
 
 ## Create the required secrets
 
@@ -67,6 +70,5 @@ the shared setup procedure.
 2. Create the `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` team secrets above.
 3. Replace `acme/api-service` in `factory.yaml` and
    `automations/issue-labeled/automation.md` with your repository.
-4. Adjust worker harnesses and models as needed (note that `reasoningLevel` is
-   not supported on `oz` and is optional on third-party harnesses: `claude`,
-   `codex`, and `pi`).
+4. Adjust worker harnesses and models for your team (`reasoningLevel` is
+   optional on `claude`, `codex`, and `pi`, and not supported on `oz`).

@@ -27,11 +27,13 @@ single-repo-quickstart/
 - **Delegation**: The foreman restates the deliverable, coordinates
   implementation with `implementer`, and posts progress comments on the issue.
 - **Shared defaults**: Both workers inherit `model: auto` and `runner:
-  linux-small` from `workerDefaults` in `factory.yaml`.
+  linux-small` from `workerDefaults` in `factory.yaml` (see the
+  [Open Factory Spec `factory.yaml` guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/factory.md)).
 - **Runner**: `runners/linux-small.yaml` provides a 2-vCPU, 4 GB Linux sandbox
   using `node:22-bookworm-slim`. Linux runners take their toolchain from
   `platform.linux.dockerImage` (and use power-of-two instance shapes), so pick
-  an image that already includes your project's language and tools.
+  an image that already includes your project's language and tools (see the
+  [Open Factory Spec runners guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/runners.md)).
 
 ## Customize the example
 

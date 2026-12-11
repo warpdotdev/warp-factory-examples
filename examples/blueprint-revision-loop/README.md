@@ -18,9 +18,10 @@ The foreman runs both `draft` and `check` in the same conversation with no
 attached repositories, automations, skills, or runners:
 
 - **Conditional entry**: `blueprint.start.to` checks conditions in order (they
-  are plain-English rules, not code expressions). If the request includes an
-  existing draft, it starts at `check`; if it provides release facts for a new
-  note, it starts at `draft`.
+  are plain-English rules, not code expressions; see the
+  [Open Factory Spec blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)).
+  If the request includes an existing draft, it starts at `check`; if it
+  provides release facts for a new note, it starts at `draft`.
 - **Revision loop**: `draft` writes or updates a release note of at most 40
   words using only supplied facts. `check` compares the draft against those
   facts and the word limit, returning to `draft` if corrections are needed or

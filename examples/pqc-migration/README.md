@@ -1,8 +1,8 @@
 # Post-Quantum Cryptography (PQC) migration
 
 Inventory cryptographic dependencies and usage, propose a phased Post-Quantum
-Cryptography (PQC) migration plan for explicit human approval, and demonstrate
-one small, reviewable change using a supported standard library routed through
+Cryptography (PQC) migration plan for explicit human approval, and apply one
+small, reviewable change using a supported standard library routed through
 human security review.
 
 ## File structure

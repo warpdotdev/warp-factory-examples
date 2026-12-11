@@ -57,4 +57,5 @@ writing the update yet:
    The workflow should end without running `write`.
 
 A gate collects a human decision; it does not publish the update or grant
-publishing permissions.
+publishing permissions. For the portable gate and blueprint format, see the
+[Open Factory Spec blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md).

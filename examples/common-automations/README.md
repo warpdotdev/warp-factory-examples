@@ -25,9 +25,11 @@ common-automations/
 - **One maintenance worker**: `maintainer` handles every automation in this
   factory. Each automation prompt carries the job's specific instructions, so
   the worker prompt stays short.
-- **Four trigger types**: Demonstrates GitHub workflow failures
+- **Four trigger types**: Covers GitHub workflow failures
   (`workflow_run_completed`), GitHub pushes (`push` filtered to `api/**`),
   scheduled cron runs (`cron_fired`), and Slack reactions (`reaction_added`).
+  See the [Open Factory Spec automations guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/automations.md)
+  for the portable automation format.
 - **Slack integration**: `factory.yaml` declares `slack` under `integrations`
   so the reaction trigger can receive events and reply in Slack.
 

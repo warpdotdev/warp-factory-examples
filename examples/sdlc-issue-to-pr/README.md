@@ -43,7 +43,9 @@ sdlc-issue-to-pr/
 ## How it works
 
 The blueprint in `factory.yaml` coordinates eight stages: `intake`, `triage`,
-`spec`, `implement`, `mobile-build`, `review`, `handoff`, and `completion`.
+`spec`, `implement`, `mobile-build`, `review`, `handoff`, and `completion`
+(see the [Open Factory Spec blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)
+for the portable blueprint format).
 
 - **Routing and human gates**: Work skips straight to `spec`, `implement`, or
   `mobile-build` when cause and scope are already known. Planning runs when
@@ -64,7 +66,7 @@ The blueprint in `factory.yaml` coordinates eight stages: `intake`, `triage`,
 - **GitHub intake filters**: `github-mention-assign` watches `acme/api-service`
   and `acme/webapp` (not `acme/ios-app`) and combines `mentioned` and
   `assignees` (`[warp, warp-factory]`) with `labels: ["factory:Acme"]` using
-  AND—items must carry the factory label before a mention or assignment
+  AND: items must carry the factory label before a mention or assignment
   triggers a run.
   `github-pr-closed-or-merged` watches all three repositories for labeled pull
   requests so iOS pull requests are verified on merge too.

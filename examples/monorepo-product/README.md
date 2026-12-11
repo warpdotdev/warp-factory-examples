@@ -31,9 +31,9 @@ The blueprint in `factory.yaml` runs four stages: `scope` → `implement` →
 - **Product-scoped intake**: `automations/web-issue-labeled/automation.md`
   triggers on `github` / `issue_labeled` for `factory-ready:web`. That single
   label acts as both maintainer approval and product selector (since a `labels`
-  filter matches any listed value). Out-of-scope issues—such as work in another
-  product or primarily in `packages/*`—are declined by the foreman with one
-  comment naming the right directory and owners.
+  filter matches any listed value). Out-of-scope issues (such as work in
+  another product or primarily in `packages/*`) are declined by the foreman
+  with one comment naming the right directory and owners.
 - **Scoped vs. full installs**: `runners/linux-web.yaml` initially installs
   only `apps/web` and its dependencies (`pnpm install --frozen-lockfile --filter "{apps/web}..."`),
   logging warnings instead of failing setup so the worker can recover. If a
@@ -45,9 +45,8 @@ The blueprint in `factory.yaml` runs four stages: `scope` → `implement` →
   requests review from the team in `.github/CODEOWNERS` (falling back to
   `@acme/platform` in `skills/monorepo-ownership/SKILL.md`).
 - **Multiple products**: To add another product in the same monorepo, copy this
-  factory with a distinct `alias`, trigger label, and product directory. Note
-  that labels and prompts define product scope; they do not enforce filesystem
-  isolation.
+  factory with a distinct `alias`, trigger label, and product directory. Labels
+  and prompts define product scope; they do not enforce filesystem isolation.
 
 ## Repository prerequisites
 

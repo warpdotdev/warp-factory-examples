@@ -41,7 +41,7 @@ optional `correct` → `handoff`.
   regenerates the client from the vendored schema and reruns normal checks.
 - **Single advisory review**: `reviewer` checks contract consistency once.
   Actionable findings go through `correct` on the existing branches and pull
-  requests, then straight to `handoff` without a second independent review—the
+  requests, then straight to `handoff` without a second independent review. The
   foreman reports both reviewed SHAs and current heads and notes any revised
   head that was not re-reviewed.
 
