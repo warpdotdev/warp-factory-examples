@@ -269,6 +269,23 @@ class CheckConventionsTest(unittest.TestCase):
             result = run_checker(root)
             self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_open_factory_spec_is_allowed_without_masking_bare_factory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_example(root)
+            (root / "README.md").write_text(
+                "These examples implement the [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+            (root / "README.md").write_text(
+                "The Open Factory Spec lets each Factory declare a foreman.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("README.md:1", result.stdout)
+
     def test_terminology_fence_suppresses_within_its_block(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
