@@ -10,13 +10,13 @@ repository. Use the results to identify what to change in your configuration.
 For guidance on evaluating results and comparing configurations, see
 [Measure and improve](https://docs.warp.dev/factories/measure-and-improve/).
 
-Each directory under `examples/` is a complete factory definition. To get
+Each directory under `examples/` is a complete factory definition using Warp's
+implementation of the
+[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec). To get
 started, copy an example directory into your repository and follow
 [Use an example](#use-an-example) below.
 
-These examples use Warp Factories configuration schema version `v1alpha1`,
-which implements the
-[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
+These examples use Warp Factories configuration schema version `v1alpha1`.
 
 ## The examples
 
@@ -135,10 +135,12 @@ python3 scripts/validate_factory_files.py examples/single-repo-quickstart
 - **Skill visibility**: Skills under `skills/` load for every worker in the
   factory; skills under `workers/<name>/skills/` load only for that worker.
 
-For the full file format and resource guides, see the
-[Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/)
+For the complete file format, see the
+[Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/),
+the Open Factory Spec
+[component guides](https://github.com/warpdotdev/open-factory-spec/tree/main/docs),
 and the
-[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec/blob/main/SPEC.md).
+[full specification](https://github.com/warpdotdev/open-factory-spec/blob/main/SPEC.md).
 
 ## License
 

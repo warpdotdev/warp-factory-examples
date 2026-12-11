@@ -301,8 +301,8 @@ def check_terminology(root: Path, problems: list[str]) -> None:
                 start = match.start()
                 if line[:start].rstrip().endswith("Warp"):
                     continue  # "Warp Factory ..." is caught by the Factories rule below
-                if re.search(r"\bOpen\s+$", line[:start]) and re.match(
-                    r"^\s+Spec\b", line[match.end() :]
+                if re.search(r"\bOpen $", line[:start]) and re.match(
+                    r"^ Spec\b", line[match.end() :]
                 ):
                     continue  # proper name of the open specification
                 if start == 0 or line[:start].strip() in ("#", "##", "###", "-", "*"):
