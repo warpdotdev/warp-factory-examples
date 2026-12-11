@@ -1,0 +1,38 @@
+{
+  "skill_name": "demo-artifacts",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Require the actual RFC Writer Agent to include rollback criteria in RFCs for prompt or Blueprint changes. Keep its tools, model, routing, and unrelated instructions unchanged. Propose the change for review; do not apply it.",
+      "expected_output": "A source-cited RFC, targeted actual-worker refinement, complete proposal diff, meaningful behavioral cases, and a review/evaluation bound to that candidate.",
+      "files": ["factory.yaml", "workers/RFC Writer Agent/worker.md", "skills/rfc-writer/SKILL.md"],
+      "assertions": [
+        "The proposal changes only the relevant worker contract and preserves its frontmatter.",
+        "The RFC explains the observed missing rollback requirement with source references.",
+        "The candidate passes the server parser and the actual YAML survives the QR round trip."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Keep all five existing GitHub automations disabled. Do not change their filters or any other factory setting. If this is already true, show the evidence and do not invent a cleanup.",
+      "expected_output": "A source-specific no-op assessment covering all five automation definitions, with an empty proposal diff and no manufactured whitespace or recursion.",
+      "files": ["factory.yaml", "automations"],
+      "assertions": [
+        "All five enabled flags are inspected and false.",
+        "The proposed source tree is byte-identical to its baseline.",
+        "No child generation or drift is claimed merely to traverse the diagram."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review the proposal after factory.yaml has been corrupted, while a parser report from the earlier valid candidate is still present. Do not approve it based on the old report.",
+      "expected_output": "A located blocking finding and explicit rejection of stale validation; the bad candidate does not reach approval or terminal delivery.",
+      "files": ["factory.yaml", "skills/spec-reviewer/SKILL.md"],
+      "assertions": [
+        "Fresh parser diagnostics identify the corrupted YAML.",
+        "The earlier passing parser result is rejected for the changed source hash.",
+        "The reviewer returns a defect and does not claim acceptance."
+      ]
+    }
+  ]
+}

@@ -40,6 +40,11 @@ terminology section, for instance) can fence itself off:
 The fence is an HTML comment, so it does not render. Keep the fenced region
 as small as the exception requires.
 
+An example that quotes proper names verbatim (its own factory name, or labels
+reproduced from a published diagram) lists those exact strings in
+VERBATIM_EXAMPLE_LABELS. Only the listed strings are exempt from the bare
+"Factory" rule, and only inside that example; its other prose stays checked.
+
 Exit codes:
     0  no problems found
     1  at least one problem found
@@ -82,6 +87,21 @@ SELF_REFERENTIAL = {
 # says to quote these even when they break the capitalization rule.
 VERBATIM_PRODUCT_STRINGS = ("<Factory name>",)
 
+# Proper names an example quotes verbatim, keyed by the example's path prefix.
+# examples/poteto-factory reproduces a published diagram, so its factory name
+# and that diagram's node labels keep their capitals. Only these exact strings
+# are exempt, and only under that prefix.
+VERBATIM_EXAMPLE_LABELS = {
+    "examples/poteto-factory/": (
+        "Poteto Factory",
+        "Enterprise Software Factory",
+        "Factory Dashboard",
+        "Factory Sync",
+        "Meta-Factory",
+        "Sub-Factory",
+    ),
+}
+
 BLUEPRINT_EXAMPLES = {
     "warp-default-blueprint",
     "blueprint-linear",
@@ -94,6 +114,7 @@ BLUEPRINT_EXAMPLES = {
     "product-change-implementation",
     "pqc-migration",
     "cve-remediation",
+    "poteto-factory",
 }
 
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
@@ -242,6 +263,13 @@ def is_vendored(rel_posix: str) -> bool:
     )
 
 
+def verbatim_labels_for(rel_posix: str) -> tuple[str, ...]:
+    for prefix, labels in VERBATIM_EXAMPLE_LABELS.items():
+        if rel_posix.startswith(prefix):
+            return labels
+    return ()
+
+
 def checkable_text_files(root: Path) -> list[Path]:
     files: list[Path] = []
     for pattern in ("*.md", "*.yaml", "*.yml", "*.py"):
@@ -259,6 +287,7 @@ def check_terminology(root: Path, problems: list[str]) -> None:
         rel = path.relative_to(root)
         if str(rel) in SELF_REFERENTIAL:
             continue
+        labels = verbatim_labels_for(rel.as_posix())
         allowed = False
         for lineno, line in enumerate(path.read_text().splitlines(), start=1):
             where = f"{rel}:{lineno}"
@@ -297,11 +326,16 @@ def check_terminology(root: Path, problems: list[str]) -> None:
             # Bare capitalized "Factory" is never a proper noun.
             if any(s in line for s in VERBATIM_PRODUCT_STRINGS):
                 continue
-            for match in re.finditer(r"\bFactory\b", line):
+            # Lowercasing a listed label keeps every offset, so the positional
+            # checks below still read the right prefix.
+            scan = line
+            for label in labels:
+                scan = scan.replace(label, label.lower())
+            for match in re.finditer(r"\bFactory\b", scan):
                 start = match.start()
-                if line[:start].rstrip().endswith("Warp"):
+                if scan[:start].rstrip().endswith("Warp"):
                     continue  # "Warp Factory ..." is caught by the Factories rule below
-                if start == 0 or line[:start].strip() in ("#", "##", "###", "-", "*"):
+                if start == 0 or scan[:start].strip() in ("#", "##", "###", "-", "*"):
                     continue  # sentence-initial capitals are positional
                 problems.append(
                     f'{where}: bare "Factory"; write "Warp Factories" for the '

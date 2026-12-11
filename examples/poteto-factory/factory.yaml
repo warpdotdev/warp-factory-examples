@@ -1,0 +1,226 @@
+schemaVersion: v1alpha1
+name: Poteto Factory
+alias: poteto-factory
+credentialStrategy: EXECUTOR
+codeForges:
+    - GITHUB
+repositories:
+    - owner: acme
+      name: api-service
+      codeForge: GITHUB
+integrations: []
+github:
+    mcpEnabled: true
+workerDefaults:
+    model: auto-genius
+    runner: default
+scorerDefaults:
+    model: gpt-5-6-luna-xhigh
+blueprint:
+    worker: Poteto Factory Foreman
+    start:
+        to: intake
+    stages:
+        intake:
+            displayName: 1. Strategic Alignment & Intake
+            description: Icebox customer bugs or turn executive inspiration into factory.yaml.
+            worker: Demo Coordinator
+            inputs: The exact request, task ID, mode, actual factory baseline/proposal, decisions and recovered manifest.
+            outputs: The manifest, artifact paths, next_scope and next_stage. Preserve them across every scope handoff.
+            start:
+                to:
+                    - stage: backlog_icebox
+                      when: next_stage is backlog_icebox; Actual Product is blocked on Meta-Factory v2.
+                    - stage: customer_bug
+                      when: This is a new bug-only demo; mode is bug.
+                    - stage: vp_reads_post
+                      when: This is a normal or explicitly requested Actual Product demo. Default.
+            stages:
+                customer_bug:
+                    displayName: "Customer Bug\n(Checkout broken since Oct)"
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Perform customer_bug; preserve the actual report and record its evidence.
+                    to:
+                        - stage: backlog_icebox
+                          when: "auto-triage: out of scope; next_stage is backlog_icebox."
+                backlog_icebox:
+                    displayName: "Backlog Icebox\n(Est. Q4 2029)"
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Perform backlog_icebox with the actual request and blocker; do not repair the product.
+                    to: end
+                vp_reads_post:
+                    displayName: "VP reads X post\nabout Software Factories"
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Perform vp_reads_post; retain the requested real factory change and reference context.
+                    to: factory_yaml
+                factory_yaml:
+                    displayName: factory.yaml v4.1
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Inventory and validate the actual factory baseline; do not generate a miniature replacement.
+                    to: end
+            to:
+                - stage: enterprise
+                  when: next_scope is enterprise; factory.yaml v4.1 enters the Spec Linter Agent.
+                - stage: end
+                  when: next_scope is end; the customer bug remains in the Backlog Icebox.
+        enterprise:
+            displayName: 2. Enterprise Software Factory
+            description: Produce real factory proposals through source-driven roles, measured checks, and bounded evidence-based feedback.
+            worker: Demo Coordinator
+            inputs: The same task ID, artifact directory, manifest and next_stage from intake or QR migration.
+            outputs: The manifest, measured results, artifact paths, next_scope and next_stage.
+            start:
+                to: spec_linter
+            stages:
+                spec_linter:
+                    displayName: Spec Linter Agent
+                    worker: Spec Linter Agent
+                    prompt: Read spec-linter and demo-artifacts. Inspect actual YAML and author line-level findings; on a verified QR return recheck mechanical evidence only.
+                    to:
+                        - stage: eval_harness
+                          when: next_stage is eval_harness; the QR return is verified and authored review/governance evidence is current.
+                        - stage: orchestrator
+                          when: validates indentation report; next_stage is orchestrator, including inspected baseline defects.
+                orchestrator:
+                    displayName: Orchestrator Agent
+                    worker: Orchestrator Agent
+                    prompt: Read orchestrator and demo-artifacts. Assess actual request dependencies and current results; author the next-role handoff without implementing it.
+                    to:
+                        - stage: meta_architect
+                          when: next_stage is meta_architect; supporting results are current and justified no-ops are documented.
+                        - stage: whitespace_quota
+                          when: next_stage is whitespace_quota; the actual-source whitespace assessment is missing or stale.
+                        - stage: rfc_writer
+                          when: next_stage is rfc_writer; the current source-specific RFC-419 result is missing or stale.
+                        - stage: prompt_refiner
+                          when: next_stage is prompt_refiner; the relevant prompt assessment is missing or stale.
+                meta_architect:
+                    displayName: Meta-Architect Agent
+                    worker: Meta-Architect Agent
+                    prompt: Read meta-architect and demo-artifacts. Integrate the real request/RFC/refinements into the isolated actual-source proposal; return missing support or a full diff and evidence.
+                    to:
+                        - stage: orchestrator
+                          when: next_stage is orchestrator; collect the missing supporting artifact.
+                        - stage: spec_reviewer
+                          when: proposes v4.2; next_stage is spec_reviewer.
+                whitespace_quota:
+                    displayName: Whitespace Quota Agent
+                    worker: Whitespace Quota Agent
+                    prompt: Read whitespace-quota and demo-artifacts. Propose one justified actual-source whitespace cleanup with semantic proof, or a checked no-op.
+                    to:
+                        - stage: factory_dashboard
+                          when: "10,000 PRs merged is the joke label; next_stage is factory_dashboard after a justified patch or no-op and zero external merges."
+                rfc_writer:
+                    displayName: RFC Writer Agent
+                    worker: RFC Writer Agent
+                    prompt: Read rfc-writer and demo-artifacts. Author RFC-419 from the actual source/request with alternatives and executable acceptance checks.
+                    to:
+                        - stage: meta_architect
+                          when: RFC-419; next_stage is meta_architect.
+                prompt_refiner:
+                    displayName: Prompt Refiner Agent
+                    worker: Prompt Refiner Agent
+                    prompt: Read prompt-refiner and demo-artifacts. Author a targeted actual-worker prompt refinement, diff and behavioral cases, or a justified no-op.
+                    to:
+                        - stage: meta_architect
+                          when: adds rigor; next_stage is meta_architect.
+                spec_reviewer:
+                    displayName: Spec Reviewer Agent
+                    worker: Spec Reviewer Agent
+                    prompt: Read spec-reviewer and demo-artifacts. Review the actual full diff and exact-candidate checks; return located corrections, human decisions, or advisory acceptance.
+                    to:
+                        - stage: meta_architect
+                          when: next_stage is meta_architect; unambiguous findings need the one permitted correction pass.
+                        - stage: governance_gate
+                          when: approves own PR is the joke label; next_stage is governance_gate after artifact self-review.
+                governance_gate:
+                    displayName: Governance Gate
+                    description: An automated artifact-completeness decision, not a pause for a person.
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Judge current evidence; request a child only for an identified capability gap, approve for evaluation, or report a blocker.
+                    to:
+                        - stage: sub_factory
+                          when: needs more rigor; next_stage is sub_factory and recursion is zero.
+                        - stage: eval_harness
+                          when: approved; next_stage is eval_harness and current evidence supports the proposal without unresolved blockers.
+                sub_factory:
+                    displayName: Sub-Factory Generator
+                    worker: Demo Coordinator
+                    prompt: Read factory-generation and demo-artifacts. Design and validate a real child for the identified gap using actual parent contracts. Do not apply or launch it.
+                    to:
+                        - stage: meta_factory
+                          when: emits factory.yaml; next_stage is meta_factory.
+                meta_factory:
+                    displayName: Meta-Factory v1.0
+                    worker: Demo Coordinator
+                    prompt: Read factory-generation and demo-artifacts. Author contextual child prompts and evaluation cases; return proposed diffs without blindly appending them.
+                    to:
+                        - stage: orchestrator
+                          when: generates prompts; next_stage is orchestrator.
+                eval_harness:
+                    displayName: Eval Harness
+                    worker: Demo Coordinator
+                    prompt: Read factory-evaluation and demo-artifacts. Run actual candidate checks and report per-file measurements separately from parser and behavioral results.
+                    to:
+                        - stage: factory_dashboard
+                          when: grades yaml formatting; next_stage is factory_dashboard.
+                factory_dashboard:
+                    displayName: "Factory Dashboard\n99.4% Rigor Score"
+                    worker: Demo Coordinator
+                    prompt: Read factory-evaluation and demo-artifacts. Aggregate actual reports; identify real stale evidence rather than treating expected proposal edits as drift.
+                    to:
+                        - stage: orchestrator
+                          when: next_stage is orchestrator; the whitespace assessment completed and orchestration must collect support or select the ready architect.
+                        - stage: meta_architect
+                          when: drift detected; next_stage is meta_architect and the single drift pass is recorded.
+                        - stage: end
+                          when: next_scope is governance; send the measured dashboard to Factory Sync.
+            to:
+                - stage: governance
+                  when: next_scope is governance; the dashboard enters Factory Sync.
+        governance:
+            displayName: 3. Governance & Synergy
+            description: Prepare an evidence-based sync, losslessly encode the real proposed YAML, and deliver the proposal with one poteto.
+            worker: Demo Coordinator
+            inputs: The same artifact directory, manifest and measured dashboard from enterprise.
+            outputs: The manifest, actual artifact paths, next_scope and next_stage; report whether one poteto was produced or Actual Product was blocked.
+            start:
+                to: factory_sync
+            stages:
+                factory_sync:
+                    displayName: "Factory Sync\n(48 attendees, MWF)"
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Author an actual decision-ready agenda and action items; do not claim attendance or a meeting.
+                    to:
+                        - stage: actual_product
+                          when: last 2m if time; next_stage is actual_product only for the explicitly requested product demo.
+                        - stage: qr_migration
+                          when: action item; next_stage is qr_migration and the QR loop has not run.
+                        - stage: poteto
+                          when: Q4 deliverable; next_stage is poteto after the QR round trip.
+                qr_migration:
+                    displayName: "Migrate factory.yaml\nto factory.qr.png"
+                    worker: Demo Coordinator
+                    prompt: Read qr-migration and demo-artifacts. Encode the complete proposed YAML, decode every tile, prove byte equality and author the actual follow-up RFC.
+                    to:
+                        - stage: end
+                          when: opens RFC; next_scope is enterprise and next_stage is spec_linter.
+                poteto:
+                    displayName: "Net Output:\n1 (one) poteto"
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Deliver the real proposal and current evidence alongside exactly one poteto.txt.
+                    to: end
+                actual_product:
+                    displayName: Actual Product
+                    worker: Demo Coordinator
+                    prompt: Read factory-governance and demo-artifacts. Preserve the explicit Actual Product request, record its Meta-Factory v2 blocker and return it to the icebox.
+                    to:
+                        - stage: end
+                          when: blocked on Meta-Factory v2; next_scope is intake and next_stage is backlog_icebox.
+            to:
+                - stage: enterprise
+                  when: next_scope is enterprise; opens RFC and returns the retained YAML to the Spec Linter Agent.
+                - stage: intake
+                  when: next_scope is intake; Actual Product is blocked on Meta-Factory v2 and returns to the Backlog Icebox.
+                - stage: end
+                  when: next_scope is end; exactly one poteto has been produced.

@@ -291,6 +291,42 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("README.md:4", result.stdout)
 
+    def test_verbatim_example_labels_are_limited_to_their_strings_and_example(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = write_clean_workers_example(root).rename(
+                root / "examples" / "poteto-factory"
+            )
+            (example / "factory.yaml").write_text(
+                FACTORY.replace("agentDefaults:", "workerDefaults:").replace(
+                    "name: fixture", "name: Poteto Factory"
+                )
+                + "blueprint:\n  worker: foreman\n"
+            )
+            skill = example / "skills" / "governance" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text(
+                "Send the dashboard to Factory Sync, not to Meta-Factory v2.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+            skill.write_text(
+                "Send the dashboard to Factory Sync.\n"
+                "Each Factory must still be caught here.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{skill.relative_to(root)}:2", result.stdout)
+            self.assertNotIn(f"{skill.relative_to(root)}:1", result.stdout)
+
+            skill.write_text("Send the dashboard to Factory Sync.\n")
+            other = write_clean_example(root) / "notes.md"
+            other.write_text("Send the dashboard to Factory Sync.\n")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{other.relative_to(root)}:1", result.stdout)
+
     def test_warp_default_blueprint_vendored_exemption_keeps_readme_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
