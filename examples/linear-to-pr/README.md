@@ -1,6 +1,6 @@
 # Linear to pull request
 
-Delegate a Linear issue to Warp—or mention Warp in an issue comment—to request
+Delegate a Linear issue to Warp, or mention Warp in an issue comment, to request
 a pull request. This factory accepts agent sessions from one Linear team,
 reports progress in the session, and attaches the pull request to the issue for
 human review and merge.

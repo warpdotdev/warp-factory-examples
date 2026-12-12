@@ -1,7 +1,7 @@
 # Poteto Factory
 
-Run an end-to-end enterprise software factory, implemented stage for stage
-from [the reference architecture](https://x.com/poteto/status/2131281895103385616).
+Run an enterprise software factory, implemented stage for stage from
+[the reference architecture](https://x.com/poteto/status/2131281895103385616).
 A strategic request moves through intake, twelve stages of specification
 rigor, and a governance sync. Each stage does bounded, checkable work on the
 factory's own definition, and the run delivers its net output: a reviewable

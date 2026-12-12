@@ -87,6 +87,11 @@ SELF_REFERENTIAL = {
 # says to quote these even when they break the capitalization rule.
 VERBATIM_PRODUCT_STRINGS = ("<Factory name>",)
 
+# Proper names that contain "Factory" and are allowed anywhere in the repo.
+# Masked in `scan` (rather than skipping the whole line) so a bare "Factory"
+# elsewhere on the same line is still caught.
+ALLOWED_PROPER_NAMES = ("Open Factory Spec",)
+
 # Proper names an example quotes verbatim, keyed by the example's path prefix.
 # examples/poteto-factory reproduces a published diagram, so its factory name
 # and that diagram's node labels keep their capitals. Only these exact strings
@@ -329,6 +334,8 @@ def check_terminology(root: Path, problems: list[str]) -> None:
             # Lowercasing a listed label keeps every offset, so the positional
             # checks below still read the right prefix.
             scan = line
+            for name in ALLOWED_PROPER_NAMES:
+                scan = scan.replace(name, name.lower())
             for label in labels:
                 scan = scan.replace(label, label.lower())
             for match in re.finditer(r"\bFactory\b", scan):

@@ -28,7 +28,7 @@ github-assigned-issue/
     (keep both the current `warp` and earlier `warp-factory` logins).
   - `labels: ["factory:Acme"]` requires the factory's routing label
     (`factory:<alias>`) to be present before assignment. Assigning `warp` to an
-    unlabeled issue is silently dropped—apply the label first, then assign.
+    unlabeled issue is silently dropped. Apply the label first, then assign.
 - **Bot filtering**: GitHub triggers skip bot senders by default
   (`skip_bots: all`). Set `skip_bots: self` or `none` if an auto-assign bot
   should trigger runs.
@@ -67,7 +67,7 @@ for the shared setup procedure.
 
 ## Try the example
 
-Label a small, well-scoped issue with your factory label, then assign it to
+Label a small, scoped issue with your factory label, then assign it to
 `warp`. The foreman should comment restating the deliverable, open a pull
 request referencing the issue with verification output, and post the link back
 on the issue. Assigning `warp` to an unlabeled issue should start no run.

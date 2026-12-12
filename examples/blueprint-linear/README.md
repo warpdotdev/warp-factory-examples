@@ -25,7 +25,9 @@ automations, skills, or runners:
    Impact, and Open questions headings and returns it in the conversation.
 
 Stage order is controlled by `blueprint.start.to` and each stage's `to` field,
-not by the order of YAML blocks in `factory.yaml`.
+not by the order of YAML blocks in `factory.yaml`. See the
+[Open Factory Spec blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)
+for the portable stage and transition format.
 
 ## Customize the example
 

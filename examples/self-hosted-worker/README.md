@@ -25,7 +25,8 @@ self-hosted-worker/
   self-hosted worker. Individual workers or automations can override
   `workerHost` (for example, `workerHost: warp` to run a specific worker on
   Warp-hosted compute).
-- **Platform matching**: The runner's platform must match your worker backend.
+- **Platform matching**: The runner's platform must match your worker backend
+  (see the [Open Factory Spec runners guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/runners.md)).
   This example targets the Docker backend (`linux/x86_64`), which runs Linux
   containers on `linux/amd64` or `linux/arm64` daemons. The worker binary
   itself runs on Linux, macOS, or Windows hosts; Kubernetes and Direct backends

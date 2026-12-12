@@ -3,8 +3,8 @@
 This example is Warp's default multi-stage blueprint for GitHub, Linear, and
 Slack. It answers codebase questions through read-only research and turns
 change requests into reviewed pull requests with human checkpoints along the
-way. Read the files to see how Warp's defaults work out of the box, or copy the
-directory into your own repository to customize and version it.
+way. Read the files to see how Warp's defaults work, or copy the directory into
+your own repository to customize and version it.
 
 ## File structure
 
@@ -48,7 +48,8 @@ warp-default-blueprint/
 ## How it works
 
 Every incoming request arrives at the foreman, which routes it down one of two
-paths defined in `factory.yaml`:
+paths defined in `factory.yaml` (see the
+[Open Factory Spec blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)):
 
 - **Questions (`research`)**: Bounded informational questions ("how does X
   work?", "do we support Y?") go to the researcher. It inspects your
@@ -61,7 +62,7 @@ paths defined in `factory.yaml`:
   input at three gates: `scoping` when requirements are unclear, `approval`
   before implementing a spec, and `handoff` when a reviewed pull request is
   ready for a human to merge. Requests can also enter directly at `spec`,
-  `implement`, or `review` when earlier stages are unnecessary—for example,
+  `implement`, or `review` when earlier stages are unnecessary, for example
   when you label an existing pull request for review.
 
 ## Workers
@@ -69,16 +70,16 @@ paths defined in `factory.yaml`:
 - `foreman` (`gpt-6-1-sol-high`): The single user-facing contact for the
   factory. Routes incoming requests, relays clarifying questions and approval
   asks, hands off reviewed pull requests, and closes out completed work items.
-- `task-worker` (`gpt-6-1-sol-high`): Owns change requests end to end across
-  `triage`, `spec`, `implement`, and `review`. Keeps the same conversation,
-  branch, and pull request across revisions and self-reviews before handoff.
+- `task-worker` (`gpt-6-1-sol-high`): Owns change requests across `triage`,
+  `spec`, `implement`, and `review`. Keeps the same conversation, branch, and
+  pull request across revisions and self-reviews before handoff.
 - `researcher` (`gpt-6-1-sol-low`): Answers bounded questions about your
   repositories with file, commit, or link citations without modifying code,
   issues, or threads.
 
 ## Triggers and integrations
 
-Out of the box, the factory connects to GitHub, Linear, and Slack:
+By default, the factory connects to GitHub, Linear, and Slack:
 
 - **GitHub**: All GitHub triggers require the configured repository and factory
   label. They start work when an issue gets the factory label or when the
@@ -102,8 +103,10 @@ automations under `automations/`.
   worker prompts.
 - **Scorers (`scorers/`)**: Automated rubrics that classify completed runs on
   code quality, efficiency, procedure compliance, stage transitions, task
-  compliance, and verbosity. Keep them to benchmark prompt or model changes, or
-  remove any you do not need.
+  compliance, and verbosity (see the
+  [Open Factory Spec scorers guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/scorers.md)).
+  Keep them to benchmark prompt or model changes, or remove any you do not
+  need.
 - **Runner (`runners/linux-standard.yaml`)**: A 4-vCPU, 8 GB Linux sandbox
   running `ubuntu:24.04`. Swap `dockerImage` for an image that includes your
   repository's language toolchain and dependencies.

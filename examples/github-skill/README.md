@@ -26,7 +26,8 @@ github-skill/
 ## How it works
 
 Placing a skill under `skills/` makes it available to every worker in the
-factory. Here, `skills/github/SKILL.md` and `skills/github/scripts/resolve-threads`
+factory (see the [Open Factory Spec skills guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/skills.md)).
+Here, `skills/github/SKILL.md` and `skills/github/scripts/resolve-threads`
 use the `gh` CLI for pull request operations and review-thread resolution.
 
 To review a skill migration cleanly, commit this baseline first, then update

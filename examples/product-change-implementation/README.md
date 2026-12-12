@@ -45,7 +45,7 @@ The blueprint in `factory.yaml` runs five stages: `intake` → `spec` →
 - **Same-PR implementation and independent review**: `implementer` reads the
   approved committed spec (including your edits), implements the change on the
   same draft pull request, and runs documented checks. `reviewer` checks each
-  head independently—unambiguous findings loop back to `implement`, while
+  head independently. Unambiguous findings loop back to `implement`, while
   judgment calls pause at `human-decision` (routing back to `spec` if the
   contract changes). Pull requests remain in draft state for a human to ready
   and merge.
