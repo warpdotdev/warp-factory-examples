@@ -7,8 +7,10 @@
   and exactly one `FOREMAN` (`workerRole: FOREMAN`, or legacy
   `agentType: FOREMAN` / `MAIN`). Do not combine `workers/` and `agents/` in
   the same factory. Examples that define multi-stage routing or human gates
-  declare an inline `blueprint` in `factory.yaml`. For the portable format
-  specification behind Warp's `v1alpha1` schema, see the
+  declare an inline `blueprint` in `factory.yaml`. For exact `v1alpha1` fields,
+  see the [Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/).
+  For the portable specification behind the format (`v1alpha1` examples are not
+  directly interchangeable with `0.1` documents), see the
   [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec/blob/main/SPEC.md).
 - Every example must pass `scripts/validate_factory_files.py`. The validator
   defers state-dependent checks (model IDs, secret names, environment IDs,

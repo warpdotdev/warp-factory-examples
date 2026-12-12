@@ -5,12 +5,16 @@ infrastructure for building your own software factory. This repository
 contains factory definitions as code that you can adapt for your projects,
 from a single review automation to a multi-stage issue-to-PR workflow.
 
-Warp's factory definition format implements the MIT-licensed
+Warp's factory definition format is based on the MIT-licensed
 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)
 ([`SPEC.md`](https://github.com/warpdotdev/open-factory-spec/blob/main/SPEC.md),
 [JSON Schemas](https://github.com/warpdotdev/open-factory-spec/tree/main/schemas)).
-These examples use Warp Factories configuration schema version `v1alpha1`,
-which adds Warp-specific settings such as `workerHost` and Warp Agent models.
+These examples use Warp Factories schema version `v1alpha1` and are not directly
+interchangeable with Open Factory Spec `0.1` documents (for example, `v1alpha1`
+uses `FOREMAN` and `managedSecret`/`workerEnvironment` where Open Factory Spec
+`0.1` uses `foreman` and `secret`/`environment`). For exact `v1alpha1` fields
+and valid values, see the
+[Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/).
 
 Each directory under `examples/` is a complete factory definition. Copy an
 example into your repository, follow [Use an example](#use-an-example), and
@@ -141,7 +145,9 @@ python3 scripts/validate_factory_files.py examples/single-repo-quickstart
 
 ## Layout rules
 
-For the full vendor-neutral format and field rules, see the
+For exact `v1alpha1` fields and validation rules, see the
+[Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/).
+For the portable format and concepts, see the
 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec/blob/main/SPEC.md)
 and its component guides:
 
