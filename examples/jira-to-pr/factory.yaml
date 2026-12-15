@@ -1,9 +1,9 @@
 schemaVersion: v1alpha1
 name: jira-to-pr
 description: >-
-  Assigning or mentioning Warp on a Jira work item starts an agent session.
-  The foreman delegates the change to the implementation agent and returns
-  the pull request link to the work item.
+  Extends warp/core@^1 for Jira Cloud agent sessions. Assigning or mentioning
+  Warp on a Jira work item starts the core workflow and posts the pull request
+  link in the session and a work-item comment.
 alias: Jira Intake
 repositories:
   - owner: acme
@@ -13,3 +13,7 @@ integrations:
 workerDefaults:
   model: auto
   runner: linux-small
+blueprint:
+  extends: warp/core@^1
+  workers:
+    warp/core/foreman: foreman

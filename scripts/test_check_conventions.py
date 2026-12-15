@@ -327,7 +327,7 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn(f"{other.relative_to(root)}:1", result.stdout)
 
-    def test_warp_default_blueprint_vendored_exemption_keeps_readme_checked(self):
+    def test_warp_default_blueprint_vendored_exemption_keeps_readme_and_factory_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             example = write_clean_workers_example(root).rename(
@@ -335,7 +335,7 @@ class CheckConventionsTest(unittest.TestCase):
             )
             (example / "factory.yaml").write_text(
                 FACTORY.replace("agentDefaults:", "workerDefaults:")
-                + "blueprint:\n  worker: foreman\n  # Each Factory uses this seed.\n"
+                + "blueprint:\n  extends: warp/core@^1\n"
             )
             skill = example / "skills" / "github" / "SKILL.md"
             skill.parent.mkdir(parents=True)
@@ -343,10 +343,83 @@ class CheckConventionsTest(unittest.TestCase):
             result = run_checker(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+            (example / "factory.yaml").write_text(
+                FACTORY.replace("agentDefaults:", "workerDefaults:")
+                + "blueprint:\n  extends: warp/core@^1\n  # Each Factory must be caught.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("examples/warp-default-blueprint/factory.yaml:", result.stdout)
+
+            (example / "factory.yaml").write_text(
+                FACTORY.replace("agentDefaults:", "workerDefaults:")
+                + "blueprint:\n  extends: warp/core@^1\n"
+            )
             (example / "README.md").write_text("Each Factory must still be caught here.\n")
             result = run_checker(root)
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("examples/warp-default-blueprint/README.md:1", result.stdout)
+
+    def test_root_blueprint_extends_allows_zero_local_workers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = root / "examples" / "core-blueprint-minimal"
+            (example / "runners").mkdir(parents=True)
+            (example / "factory.yaml").write_text(
+                FACTORY.replace("agentDefaults:", "workerDefaults:")
+                + "blueprint:\n  extends: warp/core@^1\n"
+            )
+            (example / "runners" / "linux-standard.yaml").write_text(RUNNER)
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_hosted_foreman_extends_satisfies_single_foreman_check(self):
+        hosted_foreman = "---\nextends: warp/core/foreman@^1\n---\n"
+        for blueprint_block in (
+            "blueprint:\n  worker: foreman\n  start:\n    to: end\n",
+            "blueprint:\n  extends: warp/core@^1\n",
+        ):
+            with self.subTest(blueprint_block=blueprint_block):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    example = write_clean_workers_example(root).rename(
+                        root / "examples" / "custom-blueprint-shared-workers"
+                    )
+                    (example / "factory.yaml").write_text(
+                        FACTORY.replace("agentDefaults:", "workerDefaults:")
+                        + blueprint_block
+                    )
+                    (example / "workers" / "foreman" / "worker.md").write_text(
+                        hosted_foreman
+                    )
+                    result = run_checker(root)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_duplicate_hosted_foreman_overlays_are_caught(self):
+        hosted_foreman = "---\nextends: warp/core/foreman@^1\n---\n"
+        for blueprint_block in (
+            "blueprint:\n  worker: foreman\n  start:\n    to: end\n",
+            "blueprint:\n  extends: warp/core@^1\n",
+        ):
+            with self.subTest(blueprint_block=blueprint_block):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    example = write_clean_workers_example(root).rename(
+                        root / "examples" / "core-blueprint-params"
+                    )
+                    (example / "factory.yaml").write_text(
+                        FACTORY.replace("agentDefaults:", "workerDefaults:")
+                        + blueprint_block
+                    )
+                    (example / "workers" / "foreman" / "worker.md").write_text(
+                        hosted_foreman
+                    )
+                    second = example / "workers" / "second-foreman"
+                    second.mkdir(parents=True)
+                    (second / "worker.md").write_text(hosted_foreman)
+                    result = run_checker(root)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn("found 2", result.stdout)
 
     def test_open_factory_spec_proper_name_is_allowed_without_hiding_bare_factory(self):
         with tempfile.TemporaryDirectory() as tmp:

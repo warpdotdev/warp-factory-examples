@@ -68,8 +68,6 @@ VENDORED = {
 # Directory/file prefixes copied verbatim from warp-server's default blueprint
 # seeds. Exempt from terminology rules; README.md stays checked.
 VENDORED_PREFIXES = (
-    "examples/warp-default-blueprint/factory.yaml",
-    "examples/warp-default-blueprint/workers/",
     "examples/warp-default-blueprint/skills/",
     "examples/warp-default-blueprint/automations/",
     "examples/warp-default-blueprint/scorers/",
@@ -109,6 +107,15 @@ VERBATIM_EXAMPLE_LABELS = {
 
 BLUEPRINT_EXAMPLES = {
     "warp-default-blueprint",
+    "core-blueprint-minimal",
+    "core-blueprint-params",
+    "embedded-core-blueprint",
+    "custom-blueprint-shared-workers",
+    "slack-to-pr",
+    "linear-to-pr",
+    "jira-to-pr",
+    "github-assigned-issue",
+    "self-hosted-worker",
     "blueprint-linear",
     "blueprint-revision-loop",
     "blueprint-human-gate",
@@ -122,7 +129,29 @@ BLUEPRINT_EXAMPLES = {
     "poteto-factory",
 }
 
-FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
+FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---(?:\n|$)", re.DOTALL)
+HOSTED_FOREMAN_EXTENDS_RE = re.compile(r"^warp/[^/\s]+/foreman@")
+
+
+def uses_root_blueprint_extends(factory_yaml_text: str) -> bool:
+    in_blueprint = False
+    child_indent: int | None = None
+    for line in factory_yaml_text.splitlines():
+        stripped = line.lstrip(" ")
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(stripped)
+        if indent == 0:
+            in_blueprint = stripped.startswith("blueprint:")
+            child_indent = None
+            continue
+        if not in_blueprint:
+            continue
+        if child_indent is None:
+            child_indent = indent
+        if indent == child_indent and re.match(r"^extends:\s*\S+", stripped):
+            return True
+    return False
 
 
 def frontmatter_of(path: Path) -> dict[str, str]:
@@ -175,13 +204,16 @@ def check_structure(root: Path, problems: list[str]) -> None:
             )
             continue
 
+        factory_yaml = example / "factory.yaml"
+        factory_yaml_text = factory_yaml.read_text()
+        has_root_blueprint_extends = uses_root_blueprint_extends(factory_yaml_text)
+
         if example.name in BLUEPRINT_EXAMPLES:
-            factory_yaml = example / "factory.yaml"
-            if not re.search(r"^blueprint:", factory_yaml.read_text(), re.M):
+            if not re.search(r"^blueprint:", factory_yaml_text, re.M):
                 problems.append(
                     f"{factory_yaml.relative_to(root)}: blueprint example must declare a top-level blueprint: block"
                 )
-            if not has_workers:
+            if has_agents or (not has_workers and not has_root_blueprint_extends):
                 problems.append(
                     f"{rel}: blueprint example must use workers/ rather than legacy agents/"
                 )
@@ -224,7 +256,7 @@ def check_structure(root: Path, problems: list[str]) -> None:
                         f"(have: {sorted(workers)})"
                     )
 
-        # Exactly one foreman.
+        # Exactly one foreman (or 0..1 local foreman when inheriting a hosted blueprint).
         foremen = []
         for name in sorted(workers):
             path = worker_root / name / worker_file
@@ -232,9 +264,16 @@ def check_structure(root: Path, problems: list[str]) -> None:
                 continue
             fm = frontmatter_of(path)
             role = fm.get("workerRole") or fm.get("agentType")
-            if role in ("FOREMAN", "MAIN"):
+            extends = fm.get("extends", "").strip("\"'")
+            if role in ("FOREMAN", "MAIN") or HOSTED_FOREMAN_EXTENDS_RE.match(extends):
                 foremen.append(name)
-        if len(foremen) != 1:
+        if has_root_blueprint_extends:
+            if len(foremen) > 1:
+                problems.append(
+                    f"{rel}: expected at most one local FOREMAN/MAIN worker when "
+                    f"extending a shared blueprint, found {len(foremen)} ({foremen})"
+                )
+        elif len(foremen) != 1:
             problems.append(
                 f"{rel}: expected exactly one FOREMAN/MAIN worker, found "
                 f"{len(foremen)} ({foremen or 'none'})"

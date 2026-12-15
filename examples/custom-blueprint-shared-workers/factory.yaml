@@ -1,0 +1,50 @@
+schemaVersion: v1alpha1
+name: custom-blueprint-shared-workers
+description: >-
+  Custom inline two-stage blueprint that does not extend warp/core@^1, reusing
+  hosted warp/core workers through local worker overlays.
+alias: Custom Shared Workers
+repositories:
+  - owner: acme
+    name: api-service
+workerDefaults:
+  model: auto
+  runner: linux-standard
+blueprint:
+  worker: foreman
+  start:
+    to: investigate
+  stages:
+    investigate:
+      description: Inspect the codebase read-only and return cited findings or a scoped plan.
+      worker: researcher
+      inputs: |-
+        request: The user's exact request and linked issue context.
+      outputs: |-
+        outcome: one of answered or ready_to_deliver.
+        findings: Cited file paths, root cause or behavior summary, and proposed scope.
+      prompt: |
+        Inspect `acme/api-service` read-only. If the request is a question,
+        return a cited answer with `outcome: answered`. If it requires a code
+        change, identify the exact files to edit, risks, and checks to run, and
+        return `outcome: ready_to_deliver`.
+      to:
+        - stage: end
+          when: outcome is answered.
+        - stage: deliver
+          when: outcome is ready_to_deliver.
+    deliver:
+      description: Implement the scoped change, run verification, and open a pull request.
+      worker: task-worker
+      inputs: |-
+        request: The user's exact request.
+        findings: Cited investigation findings and scoped files from investigate.
+      outputs: |-
+        pr_url: The opened or updated pull request URL.
+        checks: Exact verification commands run and their results.
+      prompt: |
+        Implement the change described in `findings` on a branch, run the
+        repository's test suite and linters, and open a pull request linking
+        the original issue. Report the pull request URL and exact check results
+        to the foreman. A human reviews and merges.
+      to: end

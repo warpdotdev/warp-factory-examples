@@ -1,18 +1,20 @@
 # Multi-harness
 
-Coordinate work on the Warp Agent harness, implement changes with Claude Code,
-and review pull requests with Codex. Each worker selects its own harness,
-model, and runner under `workers/`.
+Extend [`warp/core@^1`](https://docs.warp.dev/factories/shared-components/) and
+assign a different harness to each role: the foreman runs on the Warp Agent
+harness, `implement` runs on Claude Code, and `review` runs on Codex. Each local
+worker extends a hosted `warp/core` worker and sets its own harness, model, and
+runner under `workers/`.
 
 ## File structure
 
 ```text
 multi-harness/
-├── factory.yaml                             # Repository, Warp Agent defaults, and 4-stage blueprint
+├── factory.yaml                             # Repository, defaults, and warp/core@^1 staffing overrides
 ├── workers/
-│   ├── foreman/worker.md                    # Coordinates intake and handoff on the Warp Agent harness
-│   ├── implementer/worker.md                # Implements changes on Claude Code (opus) using linux-arm64
-│   └── reviewer/worker.md                   # Reviews diffs on Codex (gpt-5.3-codex, high reasoning)
+│   ├── foreman/worker.md                    # Extends warp/core/foreman@^1 on the Warp Agent harness
+│   ├── implementer/worker.md                # Extends warp/core/task-worker@^1 on Claude Code (opus, linux-arm64)
+│   └── reviewer/worker.md                   # Extends warp/core/task-worker@^1 on Codex (gpt-5.3-codex, high reasoning)
 ├── automations/
 │   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
 └── runners/
@@ -22,20 +24,22 @@ multi-harness/
 
 ## How it works
 
-The blueprint in `factory.yaml` runs four stages: `intake` → `implement` →
-`review` → `handoff`. Revisions reuse the same branch and pull request and
-return to independent review; questions pause the active stage until a human
-answers, and a human merges the pull request.
+`factory.yaml` extends `warp/core@^1` and uses `blueprint.staffing` to assign
+local workers to `foreman`, `implement`, and `review`. All other `warp/core@^1`
+stages (`research`, `triage`, `spec`, `security-check`) run on the hosted
+`warp/core` workers with `workerDefaults` (`model: auto`, `runner: linux-standard`).
 
 - **Per-worker harnesses**: `model` (shorthand for the Warp Agent harness) and
   `harness` are mutually exclusive. `workerDefaults` sets `model: auto` for the
-  foreman, while `implementer` and `reviewer` each declare a `harness` block
-  (`claude` and `codex`) with harness-native model names (see the
+  foreman and hosted workers, while `implementer` and `reviewer` each extend
+  `warp/core/task-worker@^1` and declare a `harness` block (`claude` and
+  `codex`) with harness-native model names (see the
   [Open Factory Spec workers guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/workers.md)).
   Supported harness types are `oz`, `claude` (or `claude-code`), `codex`, and
   `pi`.
-- **Cross-family review**: Using a different harness and model family for
-  review keeps implementation and review independent.
+- **Cross-family review**: Staffing `implement` and `review` with different
+  harnesses and model families keeps implementation and review independent
+  without rewriting stage prompts.
 - **Per-worker runners**: Supported runner platforms are `linux/x86_64`,
   `linux/aarch64`, `macos/aarch64`, and `windows/x86_64` (see the
   [Open Factory Spec runners guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/runners.md)).

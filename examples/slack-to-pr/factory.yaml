@@ -1,9 +1,9 @@
 schemaVersion: v1alpha1
 name: slack-to-pr
 description: >-
-  A mention in one designated Slack channel starts a work item. The foreman
-  confirms the request, delegates implementation, and returns the pull
-  request link in the same thread.
+  Extends warp/core@^1 for Slack channel intake. A mention in one designated
+  Slack channel starts a factory run and keeps questions and pull request links
+  in the same thread.
 alias: Intake
 repositories:
   - owner: acme
@@ -13,3 +13,7 @@ integrations:
 workerDefaults:
   model: auto
   runner: linux-small
+blueprint:
+  extends: warp/core@^1
+  workers:
+    warp/core/foreman: foreman

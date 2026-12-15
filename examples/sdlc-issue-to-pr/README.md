@@ -107,6 +107,12 @@ To switch this example to Jira:
    switching entirely to Jira, or keep it if you use both trackers.
 3. Update tracker references in the `triage` stage and `workers/triage/worker.md`.
 
+This example keeps its inline blueprint to show a custom eight-stage graph with
+a dedicated macOS mobile-build branch. If you want Warp's maintained workflow
+without maintaining stage prompts yourself, start from `warp/core@^1` in
+[`examples/warp-default-blueprint`](../warp-default-blueprint) or
+[`examples/core-blueprint-params`](../core-blueprint-params).
+
 For advisory review of human-authored pull requests, see
 [`code-review-only`](../code-review-only). For scheduled maintenance, see
 [`common-automations`](../common-automations).

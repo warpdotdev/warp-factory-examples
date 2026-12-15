@@ -1,6 +1,7 @@
 # Self-hosted worker
 
-Run the quickstart factory on a managed self-hosted worker. Warp coordinates
+Run [`warp/core@^1`](https://docs.warp.dev/factories/shared-components/) on a
+managed self-hosted worker with zero local `workers/` files. Warp coordinates
 the factory while your self-hosted worker checks out repositories, runs
 commands, and provides the sandbox filesystem on your own infrastructure.
 
@@ -8,10 +9,7 @@ commands, and provides the sandbox filesystem on your own infrastructure.
 
 ```text
 self-hosted-worker/
-├── factory.yaml                             # Repository, alias, and default workerHost: factory-worker
-├── workers/
-│   ├── foreman/worker.md                    # Receives issues, delegates implementation, posts updates
-│   └── implementer/worker.md                # Implements changes on your self-hosted network
+├── factory.yaml                             # Repository, warp/core@^1 blueprint, and workerHost: factory-worker
 ├── automations/
 │   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
 └── runners/
@@ -20,9 +18,13 @@ self-hosted-worker/
 
 ## How it works
 
+- **Shared `warp/core@^1` workflow**: `factory.yaml` sets
+  `blueprint.extends: warp/core@^1` and omits `workers/`. `workerDefaults`
+  (`model: auto`, `runner: linux-worker`, `workerHost: factory-worker`) applies
+  automatically to the hosted foreman, task worker, and researcher.
 - **Self-hosted execution**: Setting `workerHost: factory-worker` under
   `workerDefaults` in `factory.yaml` routes every run in this factory to that
-  self-hosted worker. Individual workers or automations can override
+  self-hosted worker. Local worker overlays or automations can override
   `workerHost` (for example, `workerHost: warp` to run a specific worker on
   Warp-hosted compute).
 - **Platform matching**: The runner's platform must match your worker backend
@@ -52,5 +54,5 @@ the shared setup procedure.
 3. Set `workerHost` in `factory.yaml` to your worker's `--worker-id`.
 4. Set `platform.arch` in `runners/linux-worker.yaml` to match your Docker
    daemon (`x86_64` for `linux/amd64` or `aarch64` for `linux/arm64`).
-5. Optionally, route individual workers back to Warp-hosted compute with
-   `workerHost: warp`.
+5. Optionally, add a local worker overlay under `workers/` with
+   `workerHost: warp` to route a specific worker back to Warp-hosted compute.
