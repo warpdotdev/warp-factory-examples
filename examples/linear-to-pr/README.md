@@ -13,6 +13,8 @@ linear-to-pr/
 ├── factory.yaml                                     # Repository, Linear integration, defaults, and warp/core@^1 blueprint
 ├── workers/
 │   └── foreman/worker.md                            # Extends warp/core/foreman@^1 with Linear session and status rules
+├── skills/
+│   └── core-skills.yaml                             # References required warp/core and Linear skills
 ├── automations/
 │   └── linear-delegation/automation.md              # Triggers on Linear agent sessions in your-linear-team
 └── runners/
@@ -62,6 +64,9 @@ shared setup procedure.
 5. Set `alias` in `factory.yaml` to your factory's display handle.
 6. Replace `dockerImage` in `runners/linux-standard.yaml` with an image for
    your stack, and optionally set `workerDefaults.model`.
+7. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies of the required `warp/core` and Linear skills
+   under `skills/`.
 
 ## Try the example
 

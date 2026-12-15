@@ -10,6 +10,8 @@ and researcher directly.
 ```text
 github-assigned-issue/
 ├── factory.yaml                             # Repository, alias, defaults, and warp/core@^1 blueprint
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── issue-assigned/automation.md         # Triggers when warp is assigned to a factory:Acme issue
 └── runners/
@@ -66,6 +68,9 @@ for the shared setup procedure.
    and join the factory's Warp team.
 5. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack, and optionally set `workerDefaults.model`.
+6. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies of the required `warp/core` skills under
+   `skills/`.
 
 ## Try the example
 

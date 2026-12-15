@@ -12,6 +12,8 @@ jira-to-pr/
 ├── factory.yaml                                     # Repository, Jira integration, defaults, and warp/core@^1 blueprint
 ├── workers/
 │   └── foreman/worker.md                            # Extends warp/core/foreman@^1 with Jira comment and status rules
+├── skills/
+│   └── core-skills.yaml                             # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── jira-agent-sessions/automation.md            # Triggers on Jira agent sessions in project YOURKEY
 └── runners/
@@ -62,6 +64,9 @@ shared setup procedure.
    **profile** > **Personal settings** > **Warp**.
 5. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack, and optionally set `workerDefaults.model` or add a `labels` filter.
+6. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies of the required `warp/core` skills under
+   `skills/`.
 
 ## Try the example
 

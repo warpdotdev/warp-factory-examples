@@ -10,6 +10,8 @@ commands, and provides the sandbox filesystem on your own infrastructure.
 ```text
 self-hosted-worker/
 ├── factory.yaml                             # Repository, warp/core@^1 blueprint, and workerHost: factory-worker
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
 └── runners/
@@ -54,5 +56,12 @@ the shared setup procedure.
 3. Set `workerHost` in `factory.yaml` to your worker's `--worker-id`.
 4. Set `platform.arch` in `runners/linux-worker.yaml` to match your Docker
    daemon (`x86_64` for `linux/amd64` or `aarch64` for `linux/arm64`).
-5. Optionally, add a local worker overlay under `workers/` with
-   `workerHost: warp` to route a specific worker back to Warp-hosted compute.
+5. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies of the required `warp/core` skills under
+   `skills/`.
+6. Optionally, to route a specific worker back to Warp-hosted compute, add a
+   local overlay under `workers/` that extends its hosted counterpart (for
+   example, `extends: warp/core/task-worker@^1` with `workerHost: warp`) and
+   map it in `factory.yaml` under `blueprint.workers` (for example,
+   `warp/core/task-worker: task-worker`) or assign it to specific stages with
+   `blueprint.staffing`.

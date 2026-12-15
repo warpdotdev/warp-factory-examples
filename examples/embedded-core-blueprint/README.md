@@ -13,6 +13,8 @@ embedded-core-blueprint/
 │   ├── foreman/worker.md                    # Extends warp/core/foreman@^1 for outer intake and core coordination
 │   ├── task-worker/worker.md                # Extends warp/core/task-worker@^1 for core lifecycle stages
 │   └── reviewer/worker.md                   # Dedicated independent reviewer staffed onto review (auto-genius)
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
 └── runners/
@@ -32,8 +34,13 @@ delegating in-scope issues to `engineering`, which extends `warp/core@^1`:
   (`model: auto-genius`) for an independent second pass.
 - **Worker mapping (`workers`)**: Maps `warp/core/task-worker` everywhere else
   in `engineering` to the local `task-worker` overlay.
-- **Stage parameters (`params`)**: Sets `implement.visual_verification: opt_in`
-  using the flat stage name.
+- **Stage parameters (`params`)**: Sets `visual_verification: opt_in`
+  consistently across `triage`, `spec`, `implement`, and `review` using flat
+  stage names so implementation and review agree on when visual proof is
+  required.
+- **Required core skills**: `skills/core-skills.yaml` loads `pre-work-checks`,
+  `code-quality`, `code-review`, and `ui-verification` from this repository
+  because hosted `warp/core` workers do not install skill files on their own.
 - **Gate overrides (`gateOverrides`)**:
   - `spec.approval: null` removes the default spec-approval gate.
   - `implement.migration-review` adds a conditional human gate that pauses
@@ -56,3 +63,6 @@ for the shared setup procedure.
 4. Set `alias` in `factory.yaml` and replace `dockerImage` in
    `runners/linux-standard.yaml` with an image carrying your repository's
    toolchain.
+5. Keep `skills/core-skills.yaml` (optionally pinning a tag or commit ref in
+   `source`) or replace it with local copies of `pre-work-checks`,
+   `code-quality`, `code-review`, and `ui-verification` under `skills/`.

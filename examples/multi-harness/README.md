@@ -15,6 +15,8 @@ multi-harness/
 │   ├── foreman/worker.md                    # Extends warp/core/foreman@^1 on the Warp Agent harness
 │   ├── implementer/worker.md                # Extends warp/core/task-worker@^1 on Claude Code (opus, linux-arm64)
 │   └── reviewer/worker.md                   # Extends warp/core/task-worker@^1 on Codex (gpt-5.3-codex, high reasoning)
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
 └── runners/
@@ -76,3 +78,6 @@ the shared setup procedure.
    `automations/issue-labeled/automation.md` with your repository.
 4. Adjust worker harnesses and models for your team (`reasoningLevel` is
    optional on `claude`, `codex`, and `pi`, and not supported on `oz`).
+5. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies of the required `warp/core` skills under
+   `skills/`.

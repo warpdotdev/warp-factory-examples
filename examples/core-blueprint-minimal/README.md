@@ -2,14 +2,16 @@
 
 The smallest way to adopt Warp's maintained
 [`warp/core@^1`](https://docs.warp.dev/factories/shared-components/) workflow:
-one `factory.yaml`, one runner, one trigger automation, and no `workers/`
-directory.
+one `factory.yaml`, one skill reference file for the core blueprint's required
+skills, one runner, one trigger automation, and no `workers/` directory.
 
 ## File structure
 
 ```text
 core-blueprint-minimal/
 ├── factory.yaml                             # Repository, defaults, and blueprint.extends: warp/core@^1
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
 └── runners/
@@ -30,6 +32,11 @@ core-blueprint-minimal/
 - **Automatic `^1` updates**: Using `^1` tracks compatible updates within
   `warp/core` major version `1` automatically. Pin an exact version (such as
   `warp/core@1.0.0`) if you want manual upgrade control.
+- **Required core skills**: Hosted `warp/core` workers do not install skill
+  files on their own, while `warp/core@^1` stages expect `pre-work-checks`,
+  `code-quality`, `code-review`, and `ui-verification`. `skills/core-skills.yaml`
+  references those four skills from this public repository so the definition is
+  complete without copying four skill directories.
 - **When to add local overlays**: Add a local `workers/` directory only when
   you need to tune worker parameters (`merge_policy`, `autonomy`,
   `additional_instructions`), pick a different model or harness per worker, or
@@ -52,3 +59,6 @@ for the shared setup procedure.
 4. Replace `dockerImage` in `runners/linux-standard.yaml` with an image
    carrying your repository's toolchain, and optionally set
    `workerDefaults.model`.
+5. Keep `skills/core-skills.yaml` (optionally pinning a tag or commit ref in
+   `source`) or replace it with local copies under `skills/` if your team
+   customizes those playbooks.

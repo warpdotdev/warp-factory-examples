@@ -14,6 +14,8 @@ slack-to-pr/
 ├── factory.yaml                             # Repository, Slack integration, defaults, and warp/core@^1 blueprint
 ├── workers/
 │   └── foreman/worker.md                    # Extends warp/core/foreman@^1 with Slack thread-reply rules
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core and Slack skills
 ├── automations/
 │   └── slack-intake/automation.md           # Triggers on @-mentions in your-intake-channel
 └── runners/
@@ -64,6 +66,9 @@ shared setup procedure.
    prompts them on their first mention).
 6. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack, and optionally set `workerDefaults.model`.
+7. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies of the required `warp/core` and Slack skills
+   under `skills/`.
 
 ## Try the example
 

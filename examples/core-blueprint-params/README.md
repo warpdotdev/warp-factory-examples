@@ -12,6 +12,8 @@ core-blueprint-params/
 ├── workers/
 │   ├── foreman/worker.md                    # Extends warp/core/foreman@^1 with paired policy params
 │   └── task-worker/worker.md                # Extends warp/core/task-worker@^1 with paired policy params
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── issue-labeled/automation.md          # Triggers when a GitHub issue gets the factory-ready label
 └── runners/
@@ -38,6 +40,9 @@ core-blueprint-params/
   `additional_instructions`.
 - **Hosted researcher**: Because `warp/core/researcher` needs no overrides, it
   has no local file under `workers/` and runs directly from `warp/core@^1`.
+- **Required core skills**: `skills/core-skills.yaml` supplies `pre-work-checks`,
+  `code-quality`, `code-review`, and `ui-verification`, which `warp/core@^1`
+  stages expect because hosted workers do not install skill files.
 - **Parameter boundaries**: Parameters customize worker instructions only. They
   do not grant credentials, tool access, or permission to bypass repository
   branch protections or human checkpoints.
@@ -60,3 +65,5 @@ for the shared setup procedure.
    [`warpdotdev/factory-components`](https://github.com/warpdotdev/factory-components).
 5. Replace `dockerImage` in `runners/linux-standard.yaml` with an image
    carrying your repository's toolchain, and set `alias` in `factory.yaml`.
+6. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies under `skills/`.

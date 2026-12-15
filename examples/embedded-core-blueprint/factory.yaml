@@ -41,7 +41,13 @@ blueprint:
       workers:
         warp/core/task-worker: task-worker
       params:
+        triage:
+          visual_verification: opt_in
+        spec:
+          visual_verification: opt_in
         implement:
+          visual_verification: opt_in
+        review:
           visual_verification: opt_in
       gateOverrides:
         spec:
