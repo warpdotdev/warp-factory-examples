@@ -1,11 +1,11 @@
 schemaVersion: v1alpha1
 name: pqc-migration
 description: >-
-  This factory inventories cryptographic dependencies and usage (TLS, key
-  exchange, signing, and symmetric primitives), identifies long-lived data and
-  external compatibility constraints, proposes a phased post-quantum
-  cryptography migration plan for human approval, and implements one small,
-  reviewable demonstration change routed through human review.
+  This factory inventories cryptographic dependencies and usage into a diffable
+  baseline and CycloneDX CBOM, proposes a phased post-quantum cryptography
+  migration plan (NIST IR 8547 commercial defaults or NSA CNSA 2.0 profile) for
+  human approval, and executes one approved scoped remediation change per draft
+  PR routed through independent security review.
 alias: PqcMigration
 repositories:
   - owner: acme
@@ -24,51 +24,72 @@ blueprint:
       worker: foreman
       inputs: >-
         GitHub issue, PR, or assignment event, Slack mention, or monthly
-        scheduled inventory trigger, plus any linked draft PR and work item
-        history.
+        scheduled inventory trigger, plus any linked draft PR, existing
+        docs/pqc/migration-plan.md, and work item history.
       outputs: >-
-        Scope decision, run mode (scheduled inventory refresh vs. interactive
-        migration request), existing PR and approved plan revision when present,
+        Scope decision, run mode (scheduled inventory refresh, interactive
+        migration or next-phase request, plan revision, or code revision),
+        target compliance profile (Commercial / NIST IR 8547 default or NSA
+        CNSA 2.0 when requested), existing PR and plan revision when present,
         and pending gate or revision request.
       prompt: |-
         Scope PQC assessment and migration work to acme/tls-gateway and one
-        draft PR. Apply factory:PqcMigration to in-scope GitHub issues before
-        pausing for human approval. Distinguish a monthly scheduled inventory
-        refresh from an interactive GitHub or Slack migration request. Route
-        follow-up mentions to pending gates or open draft PRs; never treat an
-        unrelated reply or stale comment as approval for cryptographic changes.
+        draft PR per run. Apply factory:PqcMigration to in-scope GitHub issues
+        and PRs before pausing for human approval. Distinguish a monthly
+        scheduled inventory refresh from an interactive GitHub or Slack
+        migration request, a plan revision request on an open draft PR, a
+        next-phase request against an existing committed
+        docs/pqc/migration-plan.md, and a same-plan code revision on an
+        already-approved draft PR. Route follow-up mentions to pending gates or
+        open draft PRs; never treat an unrelated reply or stale comment as
+        approval for cryptographic changes.
       to:
         - stage: end
           when: Scope is rejected or a mention has no matching pending work.
-        - stage: demonstrate
+        - stage: plan
           when: >-
-            A same-plan revision is requested on an already-approved open PQC
-            demonstration draft PR.
+            A plan revision is requested on an open draft PR, or a follow-up
+            request targets the next uncompleted phase or item in an existing
+            committed docs/pqc/migration-plan.md.
+        - stage: remediate
+          when: >-
+            A same-plan code revision is requested on an already-approved open
+            PQC remediation draft PR.
         - stage: inventory
           when: >-
             A new interactive PQC migration request or monthly scheduled
             cryptographic inventory run starts.
     inventory:
-      worker: auditor
+      worker: assessor
       inputs: >-
-        Repository source files, dependency manifests, TLS and proxy configs,
-        certificate and signing paths, and any scope notes from intake.
+        Repository source files, dependency manifests, TLS, proxy, and VPN
+        configs, certificate and signing paths, existing docs/pqc/inventory.md
+        and docs/pqc/cbom.json baselines when present, and scope notes from
+        intake.
       outputs: >-
-        Structured cryptographic inventory table with file paths and line
-        references across TLS, key exchange, signing and certificates, and
-        symmetric ciphers and hashing, plus long-lived data and external
-        compatibility findings and open questions.
+        Structured cryptographic inventory report with file paths and line
+        references across TLS, key exchange, signing/certificates/CA chains,
+        firmware/artifact signing, IPsec/VPN/WireGuard, and symmetric/hashing,
+        optional runtime/live verification outputs, diff against any existing
+        committed baseline, long-lived data and external compatibility findings,
+        and open questions.
       prompt: |-
-        Use the pqc-crypto-inventory skill. Scan manifests, imports, TLS server
-        and client configurations, certificate and JWT signing code, and
-        infrastructure or proxy configs in acme/tls-gateway. Catalog every
-        finding with exact file paths and line numbers across TLS, key
-        exchange, signing and certificates, and symmetric ciphers and hashing.
-        Identify long-lived data exposure (harvest-now, decrypt-later) and
-        external compatibility constraints (partner clients, middleboxes, FIPS
-        or compliance profiles). Surface unknown retention windows or client
-        constraints explicitly as open questions rather than guessing. Do not
-        modify code.
+        Use the pqc-crypto-inventory skill. Scan manifests, imports, runtime
+        versions, GODEBUG settings, TLS server/client/proxy configs,
+        IPsec/VPN/WireGuard configs, certificate and CA chains (flagging P-256
+        and RSA-2048 roots/intermediates ahead of Q1 2027 browser distrust),
+        JWT/code/firmware signing paths (including NIST SP 800-208 and
+        Cosign/Sigstore), and symmetric/hash primitives in acme/tls-gateway.
+        Run read-only runtime checks when available (such as go list -f
+        '{{.DefaultGODEBUG}}', certificate inspection, or openssl s_client
+        against non-production endpoints if configured). When
+        docs/pqc/inventory.md or docs/pqc/cbom.json already exists on the
+        default branch, report exact regressions or newly added classical-only
+        usage against that baseline. Identify harvest-now, decrypt-later and
+        trust-now, forge-later exposure plus external compatibility constraints.
+        Surface unknown retention windows, compliance profiles, or client
+        constraints as open questions rather than guessing. Do not modify files
+        or open pull requests during inventory.
       to:
         - stage: handoff
           when: >-
@@ -77,38 +98,48 @@ blueprint:
         - stage: plan
           when: An interactive GitHub or Slack migration request needs a phased plan.
     plan:
-      worker: planner
+      worker: assessor
       inputs: >-
-        Cryptographic inventory report, open questions, existing draft PR and
-        plan revision when present, and any requested plan edits.
+        Cryptographic inventory report, target profile (Commercial / NIST IR
+        8547 default or NSA CNSA 2.0), open questions, existing draft PR and
+        docs/pqc/migration-plan.md revision when present, and any requested plan
+        edits or next-phase selection.
       outputs: >-
-        Committed docs/pqc/migration-plan.md on branch
-        factory/pqc-migration-<slug> in a draft PR, scoped single demonstration
-        change proposal, and migration-plan-approval gate answer.
+        Committed docs/pqc/inventory.md, docs/pqc/cbom.json, and
+        docs/pqc/migration-plan.md on branch factory/pqc-migration-<slug> in a
+        draft PR, single scoped remediation change proposal, and
+        migration-plan-approval gate answer.
       prompt: |-
-        Use the pqc-migration-plan skill. Turn the cryptographic inventory into
-        a concise, phased migration plan committed at docs/pqc/migration-plan.md
-        on branch factory/pqc-migration-<slug> in a draft PR (reusing the
-        existing branch and PR on revision). Cover Phase 1 (crypto agility and
-        TLS 1.3 baseline), Phase 2 (hybrid ML-KEM key exchange with classical
-        fallback), and Phase 3 (PQC signatures and certificate lifecycle).
-        Highlight long-lived data priorities, external compatibility
-        constraints, and explicit assumptions or questions. Propose exactly one
-        small, reviewable demonstration change scoped to a single package or
-        config file and its tests. Do not edit cryptographic code or configs
-        until a human explicitly approves the plan.
+        Use the pqc-migration-plan skill. Commit or refresh the diffable
+        baseline at docs/pqc/inventory.md and CycloneDX CBOM at
+        docs/pqc/cbom.json, and author or update the phased migration plan at
+        docs/pqc/migration-plan.md on branch factory/pqc-migration-<slug> in a
+        draft PR (reusing the existing branch and PR on revision). Align the
+        plan with the requested profile: Commercial / NIST IR 8547 (Final, Oct
+        2026) and IETF RFC 10024 by default, or NSA CNSA 2.0 / PP-26-4956 when
+        requested or required by the repository. Cover Phase 1 (crypto agility,
+        TLS 1.3 baseline, 3DES/SHA-1 removal), Phase 2 (hybrid ML-KEM key
+        exchange with safe classical fallback), and Phase 3 (urgent PQC
+        signatures, CA chain migration, firmware/root-of-trust SP 800-208
+        signing, and 2030/2031/2035 deprecation timelines). Scope exactly one
+        small, reviewable remediation change for this PR (the initial
+        demonstration step or the next uncompleted item in the plan) limited to
+        a single package or config file and its tests. Do not edit
+        cryptographic code or configs until a human explicitly approves the
+        plan.
       gates:
         migration-plan-approval:
           prompt: |-
-            Share the draft PR link, committed docs/pqc/migration-plan.md
-            revision, inventory highlights, phased migration roadmap, open
-            questions, and the proposed single demonstration change in the
-            originating issue or Slack thread. Ask a human to explicitly
-            approve the plan and demonstration change, request plan edits, or
-            stop at inventory and plan only.
+            Share the draft PR link, committed docs/pqc/migration-plan.md and
+            baseline revision, selected compliance profile, inventory
+            highlights, phased migration roadmap, open questions, and the
+            proposed single scoped remediation change in the originating issue
+            or Slack thread. Ask a human to explicitly approve the plan and
+            scoped change, request plan edits, or stop at inventory and plan
+            only.
           outputs: >-
             Explicit human approval of the current committed migration plan and
-            scoped demonstration change, requested plan edits, or explicit
+            scoped remediation change, requested plan edits, or explicit
             decision to stop at plan-only. Unrelated replies or questions leave
             the gate open.
       to:
@@ -117,53 +148,65 @@ blueprint:
         - stage: handoff
           when: >-
             migration-plan-approval approves plan-only without code changes or
-            explicitly cancels the demonstration change.
-        - stage: demonstrate
+            explicitly cancels the remediation change.
+        - stage: remediate
           when: >-
             migration-plan-approval explicitly approves the committed plan and
-            scoped demonstration change.
-    demonstrate:
+            scoped remediation change.
+    remediate:
       worker: implementer
       inputs: >-
         Approved docs/pqc/migration-plan.md revision, draft PR and branch,
-        scoped demonstration change definition, and any actionable review
+        scoped remediation change definition, and any actionable review
         findings.
       outputs: >-
-        Updated draft PR, delivered head SHA, summary of the small PQC change,
-        exact go test ./... and build outputs, and rollback instructions.
+        Updated draft PR, delivered head SHA, summary of the scoped PQC change,
+        exact go test ./... and runtime verification outputs, and rollback
+        instructions.
       prompt: |-
         Read the approved committed docs/pqc/migration-plan.md on the draft PR
-        branch. Implement only the approved single small demonstration change
-        using a supported standard library or configuration (such as Go 1.24+
-        crypto/tls tls.X25519MLKEM768 alongside classical tls.X25519 fallback
-        on TLS 1.3). Never implement custom cryptographic primitives or remove
-        classical fallback without explicit approval. Add unit and loopback TLS
-        handshake tests proving hybrid negotiation and classical fallback. Run
-        go test ./... and update the same draft PR with exact test results and
-        rollback notes. Keep the PR in draft state.
+        branch. Implement only the approved single small remediation change
+        using a supported standard library or configuration. On Go 1.26+, avoid
+        hardcoding a narrow CurvePreferences list (such as only
+        X25519MLKEM768 and X25519) that disables built-in SecP256r1MLKEM768,
+        SecP384r1MLKEM1024, or CurveP384 fallbacks; prefer removing legacy
+        restrictive CurvePreferences, bumping go.mod, and checking GODEBUG, or
+        listing the full target RFC 10024 and classical fallback set for the
+        selected profile (noting X25519 is outside CNSA 1.0/2.0 and disallowed
+        under GODEBUG=fips140=only). Never implement custom cryptographic
+        primitives or remove classical fallback without explicit approval. Add
+        unit and loopback TLS handshake tests verifying tls.ConnectionState.CurveID
+        for both hybrid negotiation and classical fallback. Run go test ./...
+        and update docs/pqc/inventory.md, docs/pqc/cbom.json, and item status
+        in docs/pqc/migration-plan.md if the change alters inventory posture.
+        Update the same draft PR with exact test results and rollback notes.
+        Keep the PR in draft state.
       to:
         - stage: plan
           when: >-
             An unexpected dependency, runtime, or compatibility blocker requires
             revising the approved migration plan.
         - stage: review
-          when: The approved demonstration change and tests are complete.
+          when: The approved remediation change and tests are complete.
     review:
       worker: reviewer
       inputs: >-
         Draft PR link, current head SHA, approved docs/pqc/migration-plan.md,
-        demonstration diff, and exact test results.
+        remediation diff, and exact test results.
       outputs: >-
         Reviewed head SHA, cryptographic safety audit, fallback compatibility
         verification, actionable findings, and crypto-review-decision answer
         when needed.
       prompt: |-
         Independently audit the current head of the draft PR against the
-        approved migration plan. Verify that no custom cryptography was
-        introduced, classical fallback and external compatibility constraints
-        are preserved, TLS settings were not weakened, and tests prove both
-        hybrid PQC negotiation and classical fallback. Report findings only to
-        the foreman. Never approve or merge the PR.
+        approved migration plan and selected compliance profile. Verify that no
+        custom cryptography was introduced, classical fallback and external
+        compatibility constraints are preserved, Go 1.26+ default hybrid groups
+        were not regressed by an overly narrow CurvePreferences list, TLS
+        settings were not weakened, and tests prove negotiated
+        tls.ConnectionState.CurveID for both hybrid PQC negotiation and
+        classical fallback. Report findings only to the foreman. Never approve
+        or merge the PR.
       gates:
         crypto-review-decision:
           when: >-
@@ -179,24 +222,34 @@ blueprint:
       to:
         - stage: plan
           when: The human security decision changes the migration scope or plan.
-        - stage: demonstrate
+        - stage: remediate
           when: Unambiguous actionable findings remain on the current head.
         - stage: handoff
           when: The current head is reviewed cleanly.
     handoff:
       worker: foreman
       inputs: >-
-        Draft PR link (or monthly inventory report), delivered and reviewed
-        head SHAs, inventory summary, phased plan, exact test results, and
-        rollback steps.
+        Draft PR link (or monthly inventory report and baseline diff),
+        delivered and reviewed head SHAs, inventory summary, phased plan, exact
+        test results, and rollback steps.
       outputs: >-
-        Final report in the originating GitHub issue or Slack thread routing
-        any cryptographic changes to human security and engineering review.
+        Final report in the originating GitHub issue or Slack thread (or on the
+        dedicated monthly tracking issue and security Slack channel for
+        scheduled runs) routing any cryptographic changes to human security and
+        engineering review.
       prompt: |-
-        Confirm factory:PqcMigration on the GitHub issue and PR when
-        applicable, disclosing any label failure. Post the inventory summary,
-        phased plan link, draft PR, exact test results, and rollback
-        instructions in the originating issue or Slack thread. Explicitly route
-        every cryptographic change to human security and engineering review.
-        Keep the PR in draft state; never merge.
+        For interactive runs, confirm factory:PqcMigration on the GitHub issue
+        and PR when applicable, disclosing any label failure; post the
+        inventory/CBOM summary, phased plan link, draft PR, exact test results,
+        and rollback instructions in the originating issue or Slack thread;
+        explicitly route every cryptographic change to human security and
+        engineering review; keep the PR in draft state and never merge. For
+        monthly scheduled inventory runs (which have no originating issue or
+        thread), post the inventory summary and baseline diff against
+        docs/pqc/inventory.md and docs/pqc/cbom.json (or note that no baseline
+        exists yet) to a dedicated GitHub tracking issue in acme/tls-gateway
+        titled "Monthly PQC cryptographic inventory" with label
+        factory:PqcMigration (creating it if none is open, otherwise commenting
+        on it), and post a short alert to your-security-channel in Slack when
+        Slack is configured. Do not open a code PR from a scheduled run.
       to: end
