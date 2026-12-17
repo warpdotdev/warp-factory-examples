@@ -25,13 +25,18 @@ configurations during `plan`.
   - Key exchange (ECDHE/X25519/RSA key exchange, hybrid ML-KEM readiness,
     SSH, HPKE, KMS envelope, and IPsec/VPN/WireGuard)
   - Signing, certificates, and CA chains (RSA/ECDSA/Ed25519, JWT, mTLS, X.509
-    CA chains flagging P-256 and RSA-2048 roots/intermediates ahead of Q1 2027
-    browser distrust, and firmware/artifact signing including NIST SP 800-208
-    and Cosign/Sigstore)
-  - Symmetric encryption, hashing, and KDFs (flagging disallowed 3DES/SHA-1 and
-    noting AES-128/SHA-256 gaps under CNSA 2.0)
-- Optional read-only runtime/live check outputs (`go list -f '{{.DefaultGODEBUG}}'`,
-  certificate inspection, or `openssl s_client` against reachable
+    CA chains recording public-trust vs. private PKI, flagging affected
+    public-trust P-256 CA chains ahead of Chrome's March 15, 2027 distrust,
+    tracking RSA-2048 and private-PKI CA retirement separately, and
+    firmware/artifact signing including NIST SP 800-208 and Cosign/Sigstore)
+  - Symmetric encryption, hashing, and KDFs (flagging disallowed 3DES/SHA-1,
+    flagging AES-128 under CNSA 2.0, and flagging SHA-256 under CNSA 2.0 only
+    for general-purpose hashing while preserving approved algorithm-internal
+    uses such as SP 800-208 SHA-256 LMS/XMSS parameter sets)
+- Optional read-only build-default and live check outputs (enumerating `main`
+  packages via `go list -f '{{if eq .Name "main"}}{{.ImportPath}}: {{.DefaultGODEBUG}}{{end}}' ./...`
+  as build-default evidence only, inspecting deployment `GODEBUG` overrides
+  separately, certificate inspection, or `openssl s_client` against reachable
   non-production endpoints when configured).
 - Diff against existing `docs/pqc/inventory.md` and `docs/pqc/cbom.json` when
   present, flagging newly added classical-only paths or regressions.
@@ -73,9 +78,12 @@ configurations during `plan`.
    - Phase 2: Hybrid post-quantum key exchange (NIST FIPS 203 ML-KEM + RFC
      10024 groups) with safe classical fallback.
    - Phase 3: Urgent PQC signatures (NIST FIPS 204 ML-DSA / FIPS 205 SLH-DSA),
-     firmware/root-of-trust signing (NIST SP 800-208 LMS/XMSS), CA chain
-     migration (P-256/RSA-2048 roots/intermediates), and 2030/2031/2035
-     deprecation timelines.
+     firmware/root-of-trust signing (proposing NIST SP 800-208 LMS/XMSS
+     deployment only with conforming managed non-rollbackable signing state,
+     otherwise keeping it at assessment/vendor planning), CA chain migration
+     (affected public-trust P-256 chains ahead of March 15, 2027; RSA-2048 and
+     private-PKI chains separately scoped), and 2030/2031/2035 deprecation
+     timelines.
 3. Scope exactly one small, low-risk, reviewable remediation change for this PR
    (either the initial demonstration step or the next uncompleted item from
    `docs/pqc/migration-plan.md`) using a supported standard library or

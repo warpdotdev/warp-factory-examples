@@ -52,13 +52,16 @@ The blueprint in `factory.yaml` runs six stages across four workers: `intake` â†
 
 - **Inventory and baseline diff (`inventory`)**: `assessor` runs read-only
   using `pqc-crypto-inventory` to catalog TLS, key exchange (including
-  IPsec/VPN/WireGuard), signing and CA chains (flagging P-256 and RSA-2048
-  roots/intermediates ahead of Q1 2027 browser distrust), firmware/artifact
-  signing (NIST SP 800-208, Cosign/Sigstore), and symmetric/hash usage with
-  exact file paths and line numbers. When available, it runs read-only runtime
-  checks (`go list -f '{{.DefaultGODEBUG}}'`, certificate inspection, or
-  `openssl s_client` against configured non-production endpoints) and diffs
-  against any committed `docs/pqc/inventory.md` and `docs/pqc/cbom.json`.
+  IPsec/VPN/WireGuard), signing and CA chains (recording public-trust vs.
+  private PKI, flagging affected public-trust P-256 CA chains ahead of Chrome's
+  March 15, 2027 distrust, and scoping RSA-2048 and private-PKI CA retirement
+  separately), firmware/artifact signing (NIST SP 800-208, Cosign/Sigstore),
+  and symmetric/hash usage with exact file paths and line numbers. When
+  available, it runs read-only checks (main-package `DefaultGODEBUG`
+  build-default inspection, separate runtime `GODEBUG` override checks,
+  certificate inspection, or `openssl s_client` against configured
+  non-production endpoints) and diffs against any committed
+  `docs/pqc/inventory.md` and `docs/pqc/cbom.json`.
 - **Phased plan, CBOM, and mandatory gate (`plan`)**: `assessor` uses
   `pqc-migration-plan` to commit `docs/pqc/inventory.md`,
   `docs/pqc/cbom.json` (CycloneDX 1.6), and `docs/pqc/migration-plan.md` to a

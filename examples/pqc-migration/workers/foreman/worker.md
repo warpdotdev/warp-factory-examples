@@ -14,9 +14,10 @@ Read linked issues, open draft PRs, existing `docs/pqc/migration-plan.md`, and
 thread history before dispatching work. Apply `factory:PqcMigration` to
 in-scope GitHub issues and PRs so follow-up mentions and assignments route back
 to the active task. Distinguish scheduled monthly inventory refreshes from
-interactive migration requests, plan revision requests (routed to `plan`),
-next-phase requests against an existing plan (routed to `plan`), and same-plan
-code revisions (routed to `remediate`).
+interactive migration requests, plan revision requests on an active open draft
+PR (routed to `plan`), next-phase requests against an existing plan (routed
+through `inventory` and then `plan`, carrying the selected item forward), and
+same-plan code revisions (routed to `remediate`).
 
 For monthly scheduled inventory runs (which have no originating issue or Slack
 thread), route the inventory summary and baseline diff against

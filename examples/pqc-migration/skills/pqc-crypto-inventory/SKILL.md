@@ -87,36 +87,54 @@ hardcoded or centralized:
      `crypto/ecdsa`, `crypto/ed25519`, `crypto/x509`, JWT `RS256`/`ES256`, mTLS
      client certs, code/artifact signing with Cosign/Sigstore, and firmware or
      hardware root-of-trust signing).
-   - Inspect committed certificate bundles, trust stores, and CA configs for
-     **P-256 and RSA-2048 roots and intermediates** (flagging Q1 2027 browser
-     distrust of P-256 CA certificates, and noting P-384 / RSA-3072 interim
-     roots for CNSA 2.0).
+   - Inspect committed certificate bundles, trust stores, and CA configs,
+     recording whether each chain is **public-trust** or **private PKI** and
+     identifying the relevant client/root program. Flag affected public-trust
+     P-256 CA chains chaining to Chrome Root Store roots for Chrome's announced
+     March 15, 2027 browser distrust; keep RSA-2048 CA retirement and
+     private-PKI CA migrations (including `P-384` / `RSA-3072+` interim roots
+     for CNSA 2.0) separately scoped from that browser deadline.
    - Flag firmware, boot, and long-lived root-of-trust signing paths as
      **Trust Now, Forge Later (TNFL)** immediate priorities (`LMS`/`XMSS` per
-     NIST SP 800-208).
+     NIST SP 800-208, noting that deployment requires SP 800-208-conforming
+     managed non-rollbackable signing state).
 4. **Symmetric encryption, hashing, and KDFs**
    - Look for `3DES`/`DES`, `AES-128` vs. `AES-256` (`AES-GCM`,
      `ChaCha20-Poly1305`), `MD5`/`SHA-1`/`SHA-256`/`SHA-384`/`SHA-512`, HMAC,
      PBKDF2, Argon2, scrypt.
    - Flag `3DES`, `MD5`, and `SHA-1` as disallowed immediately.
-   - Distinguish **Grover's algorithm** impact by profile: `AES-256` and
-     `SHA-384`/`SHA-512` satisfy both NIST IR 8547 and CNSA 2.0; flag
-     `AES-128` and `SHA-256` as non-compliant under CNSA 2.0 and note `AES-128`
-     for long-term review under commercial policy.
+   - Distinguish **Grover's algorithm** impact by profile and hash role:
+     `AES-256` and `SHA-384`/`SHA-512` satisfy both NIST IR 8547 and CNSA 2.0.
+     Under CNSA 2.0, flag `AES-128` and flag `SHA-256` **only** where governed
+     by the general-purpose hash requirement (standalone hashing or
+     general-purpose integrity/signatures); preserve approved algorithm-internal
+     uses and standardized parameter sets (such as SHA-256-based `LMS`/`XMSS`
+     parameter sets in NIST SP 800-208 §§4–5 and application-specific/scoped
+     uses permitted under CNSA 2.0 FAQ v2.2). Under commercial policy, note
+     `AES-128` for long-term review.
 
-## 4. Run safe read-only runtime and live checks (when available)
+## 4. Run safe read-only build-default and live checks (when available)
 
-Supplement static scanning with read-only verification commands when the
-runner toolchain or reachable non-production endpoints permit:
+Supplement static scanning with read-only checks when the runner toolchain or
+reachable non-production endpoints permit, keeping build-default evidence
+distinct from runtime observations:
 
-- **Go toolchain defaults:** `go version` and `go list -f '{{.DefaultGODEBUG}}'`
-  (confirms effective `tlsmlkem`, `tlssecpmlkem`, and `fips140` defaults).
+- **Go toolchain build defaults (build-default evidence only):** run
+  `go version` and enumerate actual `main` packages with
+  `go list -f '{{if eq .Name "main"}}{{.ImportPath}}: {{.DefaultGODEBUG}}{{end}}' ./...`
+  (`DefaultGODEBUG` is populated only for `main` packages and reflects compiled
+  defaults, not runtime environment overrides). Inspect deployment manifests,
+  Dockerfiles, and env configs separately for runtime `GODEBUG=...` overrides,
+  and rely on negotiated-group or FIPS-mode runtime observations for claims
+  about the running process.
 - **Certificate chain inspection:** for committed or test PEM certificates,
   `openssl x509 -in <cert.pem> -noout -subject -issuer -text` to check
-  signature algorithms and public key sizes (flagging P-256 / RSA-2048 CAs).
+  signature algorithms, public key sizes, and public-trust vs. private-PKI
+  issuers.
 - **Live TLS group probe (non-production/staging only when configured):**
   `openssl s_client -connect <host>:443 -tls1_3 -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null`
-  to observe negotiated groups and server certificate chains.
+  to observe negotiated groups and server certificate chains on a running
+  endpoint.
 
 Record every command run and its exact outcome; if a check cannot run (for
 example, no network access or no live endpoint configured), state that
@@ -166,9 +184,9 @@ scheduled runs can produce deterministic diffs.
 | --- | --- | --- | --- | --- |
 | TLS config | `internal/tlsconfig/server.go:24` | TLS 1.2+, `CurvePreferences: [X25519, CurveP256]` | Shor (classical ECDHE only) | Legacy `CurvePreferences` disables Go 1.26 hybrid defaults |
 | Key exchange | `internal/client/upstream.go:51` | Default Go 1.26 `tls.Config` (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) | Peer-dependent (hybrid if peer supports ML-KEM) | Confirm `go.mod >= 1.26` and `GODEBUG` defaults; verify peer support |
-| Signing / CA chain | `certs/ca-bundle.pem:1` | ECDSA P-256 intermediate CA | Shor + Q1 2027 P-256 CA distrust | Plan CA rotation to P-384 / RSA-3072 interim or PQC-ready CA |
+| Signing / CA chain | `certs/ca-bundle.pem:1` | Public-trust ECDSA P-256 intermediate CA (Chrome Root Store chain) | Shor + Mar 15, 2027 Chrome P-256 CA distrust | Plan CA rotation; track private-PKI and RSA-2048 CAs separately |
 | Firmware / artifact | `.github/workflows/release.yml:42` | Cosign keyless / ECDSA P-256 | Shor (TNFL for long-lived roots) | Track NIST SP 800-208 / FIPS 204 support |
-| Symmetric / hash | `internal/storage/envelope.go:19` | AES-256-GCM, SHA-256 | Grover (SHA-256 commercial OK; SHA-384+ required for CNSA 2.0) | Upgrade hash to SHA-384 if CNSA 2.0 applies |
+| Symmetric / hash | `internal/storage/envelope.go:19` | AES-256-GCM, standalone SHA-256 digest | Grover (commercial OK; general-purpose hash requires SHA-384+ under CNSA 2.0) | Upgrade general-purpose hash to SHA-384 if CNSA 2.0 applies; preserve approved algorithm-internal SHA-256 uses |
 
 ### Runtime and live verification
 - <Exact command and result, or why skipped>

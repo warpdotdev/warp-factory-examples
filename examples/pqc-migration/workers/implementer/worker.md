@@ -36,10 +36,12 @@ approval. Do not perform independent review or merge pull requests.
 3. Add unit and loopback TLS handshake tests verifying
    `tls.ConnectionState.CurveID` (Go 1.25+) for both hybrid PQC key exchange
    negotiation and classical fallback compatibility.
-4. Run `go test ./...` (and any documented vet/lint or runtime checks such as
-   `go list -f '{{.DefaultGODEBUG}}'`). Record exact commands and results. If
-   an unexpected runtime, dependency, or compatibility blocker appears, stop
-   and report it to the foreman so `plan` can be revised.
+4. Run `go test ./...` (and any documented vet/lint checks, plus
+   `go list -f '{{if eq .Name "main"}}{{.ImportPath}}: {{.DefaultGODEBUG}}{{end}}' ./...`
+   as build-default evidence only while inspecting runtime `GODEBUG` overrides
+   separately). Record exact commands and results. If an unexpected runtime,
+   dependency, or compatibility blocker appears, stop and report it to the
+   foreman so `plan` can be revised.
 5. Update `docs/pqc/inventory.md`, `docs/pqc/cbom.json`, and item status in
    `docs/pqc/migration-plan.md` when the change alters repository crypto
    posture. Push to the existing draft PR branch, update the PR description

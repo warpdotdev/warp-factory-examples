@@ -47,17 +47,16 @@ blueprint:
         - stage: end
           when: Scope is rejected or a mention has no matching pending work.
         - stage: plan
-          when: >-
-            A plan revision is requested on an open draft PR, or a follow-up
-            request targets the next uncompleted phase or item in an existing
-            committed docs/pqc/migration-plan.md.
+          when: A plan revision is requested on an active open draft PR.
         - stage: remediate
           when: >-
             A same-plan code revision is requested on an already-approved open
             PQC remediation draft PR.
         - stage: inventory
           when: >-
-            A new interactive PQC migration request or monthly scheduled
+            A new interactive PQC migration request, a follow-up request for
+            the next uncompleted phase or item in docs/pqc/migration-plan.md
+            (carrying the selected item forward), or a monthly scheduled
             cryptographic inventory run starts.
     inventory:
       worker: assessor
@@ -76,13 +75,17 @@ blueprint:
       prompt: |-
         Use the pqc-crypto-inventory skill. Scan manifests, imports, runtime
         versions, GODEBUG settings, TLS server/client/proxy configs,
-        IPsec/VPN/WireGuard configs, certificate and CA chains (flagging P-256
-        and RSA-2048 roots/intermediates ahead of Q1 2027 browser distrust),
-        JWT/code/firmware signing paths (including NIST SP 800-208 and
-        Cosign/Sigstore), and symmetric/hash primitives in acme/tls-gateway.
-        Run read-only runtime checks when available (such as go list -f
-        '{{.DefaultGODEBUG}}', certificate inspection, or openssl s_client
-        against non-production endpoints if configured). When
+        IPsec/VPN/WireGuard configs, certificate and CA chains (recording
+        public-trust vs. private PKI, flagging affected public-trust P-256 CA
+        chains ahead of Chrome's March 15, 2027 distrust, and scoping RSA-2048
+        and private-PKI CA retirement separately), JWT/code/firmware signing
+        paths (including NIST SP 800-208 and Cosign/Sigstore), and
+        symmetric/hash primitives in acme/tls-gateway. Run read-only checks
+        when available: enumerate main-package build defaults with go list -f
+        '{{if eq .Name "main"}}{{.ImportPath}}: {{.DefaultGODEBUG}}{{end}}'
+        ./... (build-default evidence only; inspect deployment/env GODEBUG
+        overrides separately), inspect certificates, or run openssl s_client
+        against configured non-production endpoints. When
         docs/pqc/inventory.md or docs/pqc/cbom.json already exists on the
         default branch, report exact regressions or newly added classical-only
         usage against that baseline. Identify harvest-now, decrypt-later and

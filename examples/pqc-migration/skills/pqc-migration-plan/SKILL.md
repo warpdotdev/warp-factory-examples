@@ -21,8 +21,8 @@ repository:
 | --- | --- | --- |
 | TLS 1.3 key exchange (IETF RFC 10024) | `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024` with classical fallback | `ML-KEM-1024`; for hybrid TLS 1.3 interop use `SecP384r1MLKEM1024` + `CurveP384` (`X25519` is outside CNSA 1.0/2.0; NSA does not require hybrids for NSS security) |
 | Signatures | NIST FIPS 204 (`ML-DSA`), FIPS 205 (`SLH-DSA`) | `ML-DSA-87` (general); `LMS`/`XMSS` per NIST SP 800-208 (firmware, software, hardware roots of trust) |
-| Interim CA roots | Migrate off P-256 CA certs ahead of Q1 2027 browser distrust; retire RSA-2048 | `P-384` or `RSA-3072+` interim roots where PQC CAs are not yet available |
-| Symmetric and hash | `AES-256` preferred (`AES-128` review), `SHA-256`+; `3DES` and `SHA-1` disallowed | `AES-256`, `SHA-384` or `SHA-512` required; `AES-128`, `SHA-256`, `3DES`, and `SHA-1` non-compliant |
+| Interim CA roots | Migrate affected public-trust P-256 CA chains ahead of Chrome's Mar 15, 2027 distrust; plan RSA-2048 and private-PKI CA retirement separately | `P-384` or `RSA-3072+` interim roots where PQC CAs are not yet available |
+| Symmetric and hash | `AES-256` preferred (`AES-128` review), `SHA-256`+; `3DES` and `SHA-1` disallowed | `AES-256` required; `SHA-384`/`SHA-512` required for general-purpose hashing (preserve approved algorithm-internal uses such as SP 800-208 SHA-256 LMS/XMSS parameter sets and CNSA FAQ v2.2 scoped uses); `AES-128`, `3DES`, and `SHA-1` non-compliant |
 | Deprecation / transition timelines | NIST IR 8547: classical public-key deprecated 2030, disallowed 2035; federal HVA (EO 14412 / OMB M-26-15): key establishment Dec 31, 2030; signatures Dec 31, 2031 | Immediate action per NSA PP-26-4956 (Dec 2026); firmware/root-of-trust signing (`LMS`/`XMSS`) urgent now (Trust Now, Forge Later) |
 
 ## 2. Risk prioritization rules
@@ -36,11 +36,13 @@ Rank cryptographic paths by real-world urgency:
    decrypt-later collection. Firmware and hardware root-of-trust signing are
    exposed to trust-now, forge-later risks and require immediate planning for
    NIST SP 800-208 (`LMS`/`XMSS`) or interim `P-384`/`RSA-3072+` roots.
-2. **Priority 2: Crypto agility, disallowed primitives, and Q1 2027 CA chains.**
+2. **Priority 2: Crypto agility, disallowed primitives, and affected public CA chains.**
    Centralize scattered TLS configs, remove disallowed primitives (`3DES`,
    `SHA-1`, TLS < 1.2, static RSA key exchange), upgrade runtimes to TLS 1.3
-   with native PQC support, and audit CA chains for P-256 / RSA-2048 roots and
-   intermediates ahead of Q1 2027 browser distrust of P-256 CA certificates.
+   with native PQC support, and audit CA chains by trust scope: prioritize
+   affected public-trust P-256 CA chains chaining to Chrome Root Store roots
+   ahead of Chrome's March 15, 2027 distrust, while tracking RSA-2048 and
+   private-PKI CA migrations separately.
 3. **Priority 3: Urgent signature and certificate lifecycle transition.**
    NIST IR 8547 elevates signature transition urgency (deprecated 2030,
    disallowed 2035; federal HVA Dec 31, 2031). Automate certificate and signing
@@ -49,8 +51,11 @@ Rank cryptographic paths by real-world urgency:
 4. **Priority 4: Symmetric encryption and hashes.**
    Under Commercial / NIST IR 8547, `AES-256` and `SHA-256`+ are resilient to
    Grover's algorithm (review `AES-128` for long-term use). Under NSA CNSA 2.0,
-   prioritize upgrading `AES-128` to `AES-256` and `SHA-256` to
-   `SHA-384`/`SHA-512`.
+   prioritize upgrading `AES-128` to `AES-256` and upgrading `SHA-256` to
+   `SHA-384`/`SHA-512` only for uses governed by the general-purpose hash
+   requirement; do not alter approved algorithm-internal SHA-256 parameter sets
+   (such as SP 800-208 `LMS`/`XMSS` parameter sets) or scoped uses permitted
+   under CNSA 2.0 FAQ v2.2.
 
 ## 3. Safe Go 1.26+ `crypto/tls` guidance
 
@@ -91,18 +96,25 @@ execute the next approved item without re-planning from scratch:
   the selected profile. Plan IPsec/IKEv2/WireGuard and SSH hybrid upgrades.
   Monitor handshake size/latency and middlebox compatibility.
 - **Phase 3 (Urgent transition, 2030/2031/2035 deadlines) — PQC signatures,
-  firmware roots, and certificate lifecycle:** Plan immediate SP 800-208
-  (`LMS`/`XMSS`) adoption for firmware/hardware roots of trust, migrate CA
-  chains off P-256/RSA-2048, automate certificate and signing-key rotation, and
-  adopt NIST FIPS 204 (`ML-DSA`) / FIPS 205 (`SLH-DSA`) as runtime, CA, and
-  verifier ecosystems mature.
+  firmware roots, and certificate lifecycle:** For firmware and hardware roots
+  of trust, propose NIST SP 800-208 (`LMS`/`XMSS`) deployment **only** when an
+  SP 800-208-conforming managed signing implementation (for example, an HSM or
+  dedicated signing service) provides protected, persistent, non-rollbackable
+  state with a reviewed concurrency and disaster-recovery design so one-time
+  signing state can never be reused across concurrent jobs, backup restoration,
+  or rollback (SP 800-208 §§1.2, 8.1, 9.1); otherwise keep `LMS`/`XMSS` work at
+  assessment and vendor planning. Migrate affected public-trust P-256 CA chains
+  ahead of March 15, 2027, track RSA-2048 and private-PKI CA retirement
+  separately, automate certificate and signing-key rotation, and adopt NIST
+  FIPS 204 (`ML-DSA`) / FIPS 205 (`SLH-DSA`) as runtime, CA, and verifier
+  ecosystems mature.
 
 ## 5. Scope one small, reviewable change per PR
 
 Every `plan` run proposes exactly one small, low-risk, reversible remediation
 change for the active draft PR (either the first demonstration step on an
 initial run or the next uncompleted item from `docs/pqc/migration-plan.md` on a
-follow-up run):
+follow-up run after `inventory` refreshes current-source findings):
 - Touch at most one cryptographic configuration package or file plus its tests
   (and baseline/plan doc updates).
 - Use only a supported standard library or vetted production library. Never
@@ -111,7 +123,10 @@ follow-up run):
 - Include deterministic tests verifying both hybrid PQC negotiation
   (`tls.ConnectionState.CurveID` on Go 1.25+) and classical fallback.
 - Include a one-step rollback procedure (reverting the config change or
-  `GODEBUG` toggle).
+  `GODEBUG` toggle). For stateful hash-based signing (`LMS`/`XMSS`), explicitly
+  prohibit restoring old signing state or backups during rollback; roll back
+  only by rotating to a fresh key or disabling the new signing path without
+  reusing prior one-time state.
 
 ## 6. Plan template (`docs/pqc/migration-plan.md`)
 
