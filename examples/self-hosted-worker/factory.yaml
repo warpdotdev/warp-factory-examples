@@ -1,8 +1,8 @@
 schemaVersion: v1alpha1
 name: self-hosted-worker
 description: >-
-  Runs the quickstart factory on a managed self-hosted worker. Warp
-  coordinates the factory, and runs execute on compute your team provides.
+  Extends warp/core@^1 on a managed self-hosted worker. Warp coordinates the
+  factory, and hosted core workers execute on compute your team provides.
 alias: On-Prem
 repositories:
   - owner: acme
@@ -11,3 +11,5 @@ workerDefaults:
   model: auto
   runner: linux-worker
   workerHost: factory-worker
+blueprint:
+  extends: warp/core@^1

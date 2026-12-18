@@ -1,0 +1,62 @@
+schemaVersion: v1alpha1
+name: embedded-core-blueprint
+description: >-
+  Custom outer blueprint wrapping warp/core@^1 inside an engineering stage,
+  demonstrating staffing, workers mapping, stage params, and gateOverrides.
+alias: Embedded Core
+repositories:
+  - owner: acme
+    name: api-service
+workerDefaults:
+  model: auto
+  runner: linux-standard
+blueprint:
+  worker: foreman
+  start:
+    to: intake
+  stages:
+    intake:
+      description: Verify repository scope and prerequisites before entering engineering.
+      worker: foreman
+      inputs: |-
+        request: The triggering issue or mention and its repository context.
+      outputs: |-
+        in_scope: one of yes or no.
+        summary: One-sentence restatement of the deliverable or why the request was declined.
+      prompt: |
+        Check that the request targets `acme/api-service` and describes a
+        concrete change or question. If it belongs to another repository or
+        lacks basic prerequisites, reply once on the issue explaining what is
+        missing and stop. Otherwise pass the exact request to `engineering`.
+      to:
+        - stage: engineering
+          when: in_scope is yes.
+        - stage: end
+          when: in_scope is no.
+    engineering:
+      extends: warp/core@^1
+      staffing:
+        foreman: foreman
+        review: reviewer
+      workers:
+        warp/core/task-worker: task-worker
+      params:
+        triage:
+          visual_verification: opt_in
+        spec:
+          visual_verification: opt_in
+        implement:
+          visual_verification: opt_in
+        review:
+          visual_verification: opt_in
+      gateOverrides:
+        spec:
+          approval: null
+        implement:
+          migration-review:
+            when: The change adds or modifies a database migration or schema file.
+            prompt: Confirm the migration safety, rollback path, and rollout order before continuing.
+            outputs: |-
+              decision: one of approved or revise.
+              notes: Any required adjustments to the migration or rollout sequence.
+      to: end

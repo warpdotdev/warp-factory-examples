@@ -1,0 +1,14 @@
+schemaVersion: v1alpha1
+name: core-blueprint-minimal
+description: >-
+  Minimal factory extending warp/core@^1 directly with zero local worker files,
+  one Linux runner, and one GitHub issue-labeled automation.
+alias: Core Minimal
+repositories:
+  - owner: acme
+    name: api-service
+workerDefaults:
+  model: auto
+  runner: linux-standard
+blueprint:
+  extends: warp/core@^1

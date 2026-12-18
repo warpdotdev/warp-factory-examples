@@ -79,5 +79,13 @@ the shared setup procedure.
    `automations/issue-labeled/automation.md`).
 5. Set `alias` in `factory.yaml`, and optionally set `workerDefaults.model`.
 
+This example keeps an inline blueprint to show a custom provider-first
+multi-repository contract workflow. If you want Warp's maintained workflow
+instead, start from `warp/core@^1` in
+[`examples/core-blueprint-minimal`](../core-blueprint-minimal) or
+[`examples/core-blueprint-params`](../core-blueprint-params); to keep a custom
+inline blueprint while reusing hosted `warp/core/*@^1` workers, see
+[`examples/custom-blueprint-shared-workers`](../custom-blueprint-shared-workers).
+
 For a full lifecycle with Slack and Linear intake, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

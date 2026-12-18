@@ -50,5 +50,10 @@ for the shared setup procedure.
    stack.
 4. Optionally, set `workerDefaults.model` to a specific Warp Agent model ID.
 
+This example stays inline without a blueprint to show the smallest possible
+factory layout with hand-written workers. To start from Warp's maintained
+multi-stage workflow with zero local worker files, extend `warp/core@^1` as
+shown in [`examples/core-blueprint-minimal`](../core-blueprint-minimal).
+
 For triage, committed-spec approval, and independent review of revisions, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

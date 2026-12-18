@@ -78,5 +78,11 @@ procedure.
 6. If you store specs outside `docs/specs/`, update the `spec` stage in
    `factory.yaml` and `workers/spec/worker.md` together.
 
+This example keeps an inline blueprint to show a custom committed-spec
+approval flow. If you want Warp's maintained workflow instead of authoring
+stage prompts by hand, start from `warp/core@^1` in
+[`examples/core-blueprint-minimal`](../core-blueprint-minimal) or
+[`examples/core-blueprint-params`](../core-blueprint-params).
+
 For triage, mobile builds, and Slack and Linear intake, see
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr).

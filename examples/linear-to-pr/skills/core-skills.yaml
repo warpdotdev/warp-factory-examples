@@ -1,0 +1,7 @@
+source: github.com:warpdotdev/warp-factory-examples
+include:
+  - examples/warp-default-blueprint/skills/pre-work-checks
+  - examples/warp-default-blueprint/skills/code-quality
+  - examples/warp-default-blueprint/skills/code-review
+  - examples/warp-default-blueprint/skills/ui-verification
+  - examples/warp-default-blueprint/skills/linear

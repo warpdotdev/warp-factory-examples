@@ -1,17 +1,17 @@
 # GitHub assigned issue
 
-Assign a labeled GitHub issue to the factory to request one bounded change. The
-foreman checks scope, delegates implementation, and links the resulting pull
-request on the issue for human review and merge.
+Assign a labeled GitHub issue to the factory to request a change. This example
+extends [`warp/core@^1`](https://docs.warp.dev/factories/shared-components/)
+with no local `workers/` directory, using Warp's hosted foreman, task worker,
+and researcher directly.
 
 ## File structure
 
 ```text
 github-assigned-issue/
-├── factory.yaml                             # Repository, alias, and default worker settings
-├── workers/
-│   ├── foreman/worker.md                    # Checks issue scope, delegates work, posts the PR link
-│   └── implementer/worker.md                # Implements the issue on a branch and opens a pull request
+├── factory.yaml                             # Repository, alias, defaults, and warp/core@^1 blueprint
+├── skills/
+│   └── core-skills.yaml                     # References required warp/core skills (pre-work-checks, code-quality, code-review, ui-verification)
 ├── automations/
 │   └── issue-assigned/automation.md         # Triggers when warp is assigned to a factory:Acme issue
 └── runners/
@@ -20,6 +20,10 @@ github-assigned-issue/
 
 ## How it works
 
+- **Shared `warp/core@^1` workflow**: `factory.yaml` sets
+  `blueprint.extends: warp/core@^1` and omits `workers/`. Every stage in
+  `warp/core@^1` runs on Warp's hosted workers using `workerDefaults`
+  (`model: auto`, `runner: linux-small`).
 - **Conjunctive trigger filter**: `automations/issue-assigned/automation.md`
   listens for `github` / `issue_assigned` and requires all three filters to
   match:
@@ -32,19 +36,19 @@ github-assigned-issue/
 - **Bot filtering**: GitHub triggers skip bot senders by default
   (`skip_bots: all`). Set `skip_bots: self` or `none` if an auto-assign bot
   should trigger runs.
-- **Scope check**: Because an assignment carries no extra message, the foreman
-  validates that the issue body describes a bounded change before delegating to
-  `implementer`. Out-of-scope or underspecified issues get one comment
-  explaining what is missing instead of a branch.
+- **Scope check**: Because an assignment carries no extra message, the
+  automation instructs the factory to treat the issue title, body, and comments
+  as the full request and comment on the issue if details are missing.
 
 ### Assignment-based vs. label-based intake
 
 Use assignment-based intake when your team dispatches work from an assignee
 queue. Use label-based intake
-([`single-repo-quickstart`](../single-repo-quickstart)) when a readiness label
-is the signal and the assignee field stays reserved for a human owner. If you
-enable both routes in one factory, keep their label matchers mutually exclusive
-(using `in` and `not_in`) so one issue does not trigger both.
+([`examples/core-blueprint-minimal`](../core-blueprint-minimal) or
+[`examples/single-repo-quickstart`](../single-repo-quickstart)) when a readiness
+label is the signal and the assignee field stays reserved for a human owner. If
+you enable both routes in one factory, keep their label matchers mutually
+exclusive (using `in` and `not_in`) so one issue does not trigger both.
 
 ## Customize the example
 
@@ -64,13 +68,16 @@ for the shared setup procedure.
    and join the factory's Warp team.
 5. Replace `dockerImage` in `runners/linux-small.yaml` with an image for your
    stack, and optionally set `workerDefaults.model`.
+6. Keep `skills/core-skills.yaml` (optionally pinning a ref in `source`) or
+   replace it with local copies of the required `warp/core` skills under
+   `skills/`.
 
 ## Try the example
 
 Label a small, scoped issue with your factory label, then assign it to
-`warp`. The foreman should comment restating the deliverable, open a pull
+`warp`. The factory should comment restating the deliverable, open a pull
 request referencing the issue with verification output, and post the link back
 on the issue. Assigning `warp` to an unlabeled issue should start no run.
 
-For triage, spec approval, and independent review, see
-[`sdlc-issue-to-pr`](../sdlc-issue-to-pr).
+To tune `warp/core@^1` policy parameters (autonomy, issue tracking, merge
+policy), see [`examples/core-blueprint-params`](../core-blueprint-params).
