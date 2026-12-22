@@ -115,9 +115,11 @@ done
 test "$status" -eq 0
 ```
 
-Check the repository conventions (including shared-component source packages):
+Install the helper script dependencies and check the repository conventions
+(including shared-component source packages):
 
 ```bash
+python3 -m pip install -r scripts/requirements.txt
 python3 scripts/check_conventions.py
 ```
 
