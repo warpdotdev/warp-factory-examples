@@ -54,6 +54,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import yaml
 from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
@@ -245,111 +246,162 @@ def _shared_object_exists(source: Path, kind: str, name: str) -> bool:
     return False
 
 
+SHARED_IMPORT_TOP_KEYS = {"source", "path", "bundles"} | SHARED_OBJECT_KINDS
+SHARED_IMPORT_SOURCE_KEYS = {"owner", "repo", "codeForge", "ref"}
+SHARED_SELECTOR_KEYS = {"include", "exclude"}
+
+
+def _load_yaml_mapping(path: Path, root: Path, problems: list[str]) -> dict | None:
+    rel = path.relative_to(root)
+    try:
+        data = yaml.safe_load(path.read_text())
+    except yaml.YAMLError as err:
+        problems.append(f"{rel}: invalid YAML: {err}")
+        return None
+    if not isinstance(data, dict):
+        problems.append(f"{rel}: expected a YAML mapping, got {type(data).__name__}")
+        return None
+    return data
+
+
+def _is_non_empty_str(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def check_import_file(imp_file: Path, root: Path, problems: list[str]) -> None:
+    rel = imp_file.relative_to(root)
+    data = _load_yaml_mapping(imp_file, root, problems)
+    if data is None:
+        return
+
+    for key in data:
+        if key not in SHARED_IMPORT_TOP_KEYS:
+            problems.append(
+                f"{rel}: unknown top-level field {key!r} (allowed: {sorted(SHARED_IMPORT_TOP_KEYS)})"
+            )
+
+    if "source" not in data:
+        problems.append(f"{rel}: import file must declare required field 'source'")
+    else:
+        source = data["source"]
+        if isinstance(source, str):
+            if not source.strip() or "/" not in source:
+                problems.append(
+                    f"{rel}: 'source' shorthand must be a non-empty '<owner>/<repo>' reference"
+                )
+        elif isinstance(source, dict):
+            for key in source:
+                if key not in SHARED_IMPORT_SOURCE_KEYS:
+                    problems.append(
+                        f"{rel}: source has unknown field {key!r} "
+                        f"(allowed: {sorted(SHARED_IMPORT_SOURCE_KEYS)})"
+                    )
+            for req in ("owner", "repo"):
+                if not _is_non_empty_str(source.get(req)):
+                    problems.append(f"{rel}: source.{req} must be a non-empty string")
+            for opt in ("codeForge", "ref"):
+                if opt in source and not _is_non_empty_str(source[opt]):
+                    problems.append(f"{rel}: source.{opt} must be a non-empty string")
+        else:
+            problems.append(
+                f"{rel}: 'source' must be a non-empty string or mapping, got {type(source).__name__}"
+            )
+
+    if "path" in data and not _is_non_empty_str(data["path"]):
+        problems.append(f"{rel}: 'path' must be a non-empty string")
+
+    if "bundles" in data:
+        bundles = data["bundles"]
+        if not isinstance(bundles, list) or not bundles or not all(_is_non_empty_str(b) for b in bundles):
+            problems.append(f"{rel}: 'bundles' must be a non-empty list of strings")
+
+    for kind in SHARED_OBJECT_KINDS:
+        if kind not in data:
+            continue
+        selector = data[kind]
+        if not isinstance(selector, dict):
+            problems.append(f"{rel}: {kind!r} selector must be a mapping")
+            continue
+        for key in selector:
+            if key not in SHARED_SELECTOR_KEYS:
+                problems.append(
+                    f"{rel}: {kind}.{key} is unknown (allowed: {sorted(SHARED_SELECTOR_KEYS)})"
+                )
+        inc = selector.get("include")
+        if not isinstance(inc, list) or not inc or not all(_is_non_empty_str(x) for x in inc):
+            problems.append(f"{rel}: {kind}.include must be a non-empty list of strings")
+        if "exclude" in selector:
+            exc = selector["exclude"]
+            if not isinstance(exc, list) or not all(_is_non_empty_str(x) for x in exc):
+                problems.append(f"{rel}: {kind}.exclude must be a list of strings")
+
+
 def check_shared_source_manifest(source: Path, root: Path, problems: list[str]) -> None:
     manifest = source / "warp-factory-component-exports.yaml"
     rel_manifest = manifest.relative_to(root)
-    lines = manifest.read_text().splitlines()
+    data = _load_yaml_mapping(manifest, root, problems)
+    if data is None:
+        return
 
-    schema_version: str | None = None
-    in_bundles = False
-    current_bundle: str | None = None
-    current_kind: str | None = None
-    bundle_indent: int | None = None
-    kind_indent: int | None = None
+    for key in data:
+        if key not in SHARED_EXPORT_TOP_KEYS:
+            problems.append(
+                f"{rel_manifest}: unknown top-level field {key!r} "
+                f"(allowed: {sorted(SHARED_EXPORT_TOP_KEYS)})"
+            )
 
-    for lineno, raw in enumerate(lines, start=1):
-        stripped = raw.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        indent = len(raw) - len(raw.lstrip(" "))
-        if indent == 0:
-            in_bundles = False
-            current_bundle = None
-            current_kind = None
-            bundle_indent = None
-            kind_indent = None
-            if ":" not in stripped:
-                problems.append(f"{rel_manifest}:{lineno}: invalid top-level YAML line {stripped!r}")
-                continue
-            key, _, val = stripped.partition(":")
-            key = key.strip()
-            val = val.strip().strip("\"'")
-            if key not in SHARED_EXPORT_TOP_KEYS:
-                problems.append(
-                    f"{rel_manifest}:{lineno}: unknown top-level field {key!r} "
-                    f"(allowed: {sorted(SHARED_EXPORT_TOP_KEYS)})"
-                )
-            elif key == "schemaVersion":
-                schema_version = val
-            elif key == "bundles":
-                in_bundles = True
-            continue
-
-        if not in_bundles:
-            continue
-
-        if bundle_indent is None:
-            bundle_indent = indent
-        if indent == bundle_indent:
-            current_kind = None
-            kind_indent = None
-            if not stripped.endswith(":"):
-                problems.append(f"{rel_manifest}:{lineno}: expected bundle mapping header, got {stripped!r}")
-                continue
-            current_bundle = stripped[:-1].strip()
-            continue
-
-        if current_bundle is None:
-            continue
-
-        if kind_indent is None:
-            kind_indent = indent
-        if indent == kind_indent:
-            if ":" not in stripped:
-                problems.append(
-                    f"{rel_manifest}:{lineno}: bundle {current_bundle!r} expected kind entry, got {stripped!r}"
-                )
-                continue
-            kind, _, rest = stripped.partition(":")
-            kind = kind.strip()
-            rest = rest.strip()
-            if kind not in SHARED_OBJECT_KINDS:
-                problems.append(
-                    f"{rel_manifest}:{lineno}: bundle {current_bundle!r} has unknown kind {kind!r} "
-                    f"(allowed: {sorted(SHARED_OBJECT_KINDS)})"
-                )
-                current_kind = None
-                continue
-            current_kind = kind
-            if rest.startswith("[") and rest.endswith("]"):
-                for item in (s.strip().strip("\"'") for s in rest[1:-1].split(",") if s.strip()):
-                    if not _shared_object_exists(source, kind, item):
-                        problems.append(
-                            f"{rel_manifest}:{lineno}: bundle {current_bundle!r} exports missing {kind} member {item!r}"
-                        )
-            continue
-
-        if current_kind and stripped.startswith("- "):
-            item = stripped[2:].strip().strip("\"'")
-            if not _shared_object_exists(source, current_kind, item):
-                problems.append(
-                    f"{rel_manifest}:{lineno}: bundle {current_bundle!r} exports missing {current_kind} member {item!r}"
-                )
-
+    schema_version = data.get("schemaVersion")
     if schema_version != "v1alpha1":
         problems.append(
             f"{rel_manifest}: schemaVersion must be 'v1alpha1' (found {schema_version!r})"
         )
 
-    # Validate settings/*.yaml do not set forbidden factory-identity keys.
+    if "displayName" in data and not _is_non_empty_str(data["displayName"]):
+        problems.append(f"{rel_manifest}: displayName must be a non-empty string")
+
+    if "bundles" in data:
+        bundles = data["bundles"]
+        if not isinstance(bundles, dict):
+            problems.append(
+                f"{rel_manifest}: 'bundles' must be a mapping, got {type(bundles).__name__}"
+            )
+        else:
+            for bundle_name, bundle_spec in bundles.items():
+                if not _is_non_empty_str(bundle_name):
+                    problems.append(f"{rel_manifest}: bundle name must be a non-empty string")
+                    continue
+                if not isinstance(bundle_spec, dict) or not bundle_spec:
+                    problems.append(
+                        f"{rel_manifest}: bundle {bundle_name!r} must be a non-empty mapping"
+                    )
+                    continue
+                for kind, members in bundle_spec.items():
+                    if kind not in SHARED_OBJECT_KINDS:
+                        problems.append(
+                            f"{rel_manifest}: bundle {bundle_name!r} has unknown kind {kind!r} "
+                            f"(allowed: {sorted(SHARED_OBJECT_KINDS)})"
+                        )
+                        continue
+                    if not isinstance(members, list) or not members or not all(_is_non_empty_str(m) for m in members):
+                        problems.append(
+                            f"{rel_manifest}: bundle {bundle_name!r} field {kind!r} must be a non-empty list of strings"
+                        )
+                        continue
+                    for item in members:
+                        if not _shared_object_exists(source, kind, item):
+                            problems.append(
+                                f"{rel_manifest}: bundle {bundle_name!r} exports missing {kind} member {item!r}"
+                            )
+
+    # Validate settings/*.yaml parse cleanly and do not set forbidden factory-identity keys.
     for settings_file in sorted((source / "settings").glob("*.yaml")):
-        for lineno, line in enumerate(settings_file.read_text().splitlines(), start=1):
-            if not line or line.startswith((" ", "\t", "#")) or ":" not in line:
-                continue
-            key = line.partition(":")[0].strip()
+        settings_data = _load_yaml_mapping(settings_file, root, problems)
+        if settings_data is None:
+            continue
+        for key in settings_data:
             if key in SETTINGS_FORBIDDEN_KEYS:
                 problems.append(
-                    f"{settings_file.relative_to(root)}:{lineno}: shared settings block cannot set {key!r}"
+                    f"{settings_file.relative_to(root)}: shared settings block cannot set {key!r}"
                 )
 
     # Validate blueprint prompt file references exist.
@@ -394,7 +446,6 @@ def check_shared_source_manifest(source: Path, root: Path, problems: list[str]) 
                     f"which is not a declared directory under {worker_root.name}/ "
                     f"(have: {sorted(workers)})"
                 )
-
 
 def check_structure(root: Path, problems: list[str]) -> None:
     for example in example_dirs(root):
@@ -459,11 +510,7 @@ def check_structure(root: Path, problems: list[str]) -> None:
                     )
                 else:
                     imported_aliases.add(alias)
-                imp_text = imp_file.read_text()
-                if not re.search(r"^source:\s*", imp_text, re.M):
-                    problems.append(
-                        f"{imp_file.relative_to(root)}: import file must declare required field 'source'"
-                    )
+                check_import_file(imp_file, root, problems)
             for subdir in ("workers", "runners", "automations", "scorers", "routers"):
                 sub_path = example / subdir
                 if not sub_path.is_dir():

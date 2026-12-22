@@ -61,6 +61,9 @@ jobs:
           done
           exit $status
 
+      - name: Ensure PyYAML is available for manifest checks
+        run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
+
       - name: Check repository conventions and shared-source manifests
         run: python3 scripts/check_conventions.py
 

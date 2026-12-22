@@ -535,5 +535,44 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("shared settings block cannot set 'name'", result.stdout)
 
+    def test_shared_source_and_import_reject_invalid_yaml_shapes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = write_clean_workers_example(root)
+            source = root / "examples" / "shared-components-source"
+            (source / "settings").mkdir(parents=True)
+            (source / "README.md").write_text("# Shared components source\n")
+            (source / "settings" / "org-defaults.yaml").write_text(
+                "workerDefaults:\n  model: auto\n"
+            )
+
+            # 1. bundles: invalid (non-mapping bundles)
+            (source / "warp-factory-component-exports.yaml").write_text(
+                "schemaVersion: v1alpha1\nbundles: invalid\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("'bundles' must be a mapping", result.stdout)
+
+            # 2. scalar bundle member field instead of list
+            (source / "warp-factory-component-exports.yaml").write_text(
+                "schemaVersion: v1alpha1\nbundles:\n  base:\n    settings: org-defaults\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("must be a non-empty list of strings", result.stdout)
+
+            # Fix shared source so only import shape failure is tested next
+            (source / "warp-factory-component-exports.yaml").write_text(
+                "schemaVersion: v1alpha1\nbundles:\n  base:\n    settings: [org-defaults]\n"
+            )
+
+            # 3. source: with null value in imports/<alias>.yaml
+            (example / "imports").mkdir()
+            (example / "imports" / "platform.yaml").write_text("source:\n")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("'source' must be a non-empty string or mapping", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()

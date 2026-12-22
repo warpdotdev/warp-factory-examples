@@ -93,15 +93,26 @@ feature-list lead terms that are not agent names or field labels.
 
 ## Before opening a PR
 
-Validate every factory root (`factory.yaml`) against the server parser (skipping
-shared-component source packages, which have `warp-factory-component-exports.yaml`
-instead of `factory.yaml` and are checked by `check_conventions.py`):
+Validate every factory root (`factory.yaml`) against the server parser, mirroring
+CI's separate paths (shared-component source packages with
+`warp-factory-component-exports.yaml` are validated by `check_conventions.py`;
+examples with `imports/<alias>.yaml` are deferred on `app.warp.dev` until
+`app.warp.dev` advertises `import.schema.json` in `v1alpha1`, and can be checked
+locally against `staging.warp.dev` when reachable):
 
 ```bash
+prod_has_imports=$(curl -sf https://app.warp.dev/api/v1/factory-files/schemas/v1alpha1 \
+  | python3 -c 'import json,sys; print("yes" if "import.schema.json" in json.load(sys.stdin).get("documents",{}) else "no")')
+status=0
 for ex in examples/*/; do
   [ -f "${ex}factory.yaml" ] || continue
-  python3 scripts/validate_factory_files.py "$ex" || break
+  if [ -d "${ex}imports" ] && [ "$prod_has_imports" != "yes" ]; then
+    echo "Deferring prod parser check for $ex until app.warp.dev advertises import.schema.json"
+    continue
+  fi
+  python3 scripts/validate_factory_files.py "$ex" || status=1
 done
+test "$status" -eq 0
 ```
 
 Check the repository conventions (including shared-component source packages):
