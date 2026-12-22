@@ -16,10 +16,14 @@ uses `FOREMAN` and `managedSecret`/`workerEnvironment` where Open Factory Spec
 and valid values, see the
 [Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/).
 
-Each directory under `examples/` is a complete factory definition. Copy an
-example into your repository, follow [Use an example](#use-an-example), and
-test it on work from your codebase. For evaluating runs and comparing
-configurations, see
+Most directories under `examples/` are complete factory roots containing a
+`factory.yaml`; copy one into your repository, follow
+[Use an example](#use-an-example), and test it on work from your codebase.
+[`examples/shared-components-source`](examples/shared-components-source) is a
+shared-source package (`warp-factory-component-exports.yaml`, no
+`factory.yaml`); follow its
+[publish and consume instructions](examples/shared-components-source/README.md#customize-the-example)
+instead. For evaluating runs and comparing configurations, see
 [Measure and improve](https://docs.warp.dev/factories/measure-and-improve/).
 
 ## The examples
@@ -27,9 +31,12 @@ configurations, see
 ### Factory Components
 
 [Factory Components](https://docs.warp.dev/factories/shared-components/) give
-you Warp-maintained blueprints (`warp/core@^1`) and workers (`warp/core/*@^1`)
-that receive compatible updates automatically. Start from the smallest pattern
-that fits your workflow:
+you reusable blueprints, workers, settings, runners, automations, scorers,
+routers, and skills across factories—either Warp-hosted (`warp/core@^1`) or
+[hosted in your own Git repositories](https://docs.warp.dev/factories/shared-components/hosting-your-own/)
+(Enterprise plan). Start from the smallest pattern that fits your workflow:
+
+**Warp-hosted (`warp/core@^1`):**
 
 - [`examples/core-blueprint-minimal`](examples/core-blueprint-minimal):
   **Start here for `warp/core@^1`** — one `factory.yaml`, one runner, one
@@ -46,6 +53,22 @@ that fits your workflow:
   **Keep a custom stage graph** — defines an inline two-stage blueprint
   (`investigate` → `deliver` → `end`) while reusing Warp-hosted
   `warp/core/*@^1` workers through thin local overlays.
+
+**Hosting your own (Enterprise):**
+
+- [`examples/shared-components-source`](examples/shared-components-source):
+  **Publish an internal component repo** — complete shared-source package
+  (`warp-factory-component-exports.yaml`, no `factory.yaml`) exporting all
+  eight `v1alpha1` component kinds and three named bundles.
+- [`examples/self-hosted-components-consumer`](examples/self-hosted-components-consumer):
+  **Consume and override internal components** — imports multiple repositories
+  via `imports/<alias>.yaml` (branch tracking, `tags/<name>` disambiguation,
+  and 40-character commit SHA pinning) with `@<alias>/<name>` in-place
+  overrides and a named local worker extension.
+- [`examples/hybrid-warp-and-self-hosted-components`](examples/hybrid-warp-and-self-hosted-components):
+  **Combine Warp-hosted and self-hosted** — extends Warp-hosted `warp/core@^1`
+  while inheriting org `settings`, `runners`, `routers`, `scorers`, and
+  `skills` from your own repository via `imports/platform.yaml`.
 
 ### Getting started and full workflows
 
@@ -191,7 +214,7 @@ and its component guides:
   declared under `blueprint` in `factory.yaml`, either by extending a published
   shared blueprint (`blueprint.extends: warp/core@^1`) or declaring inline
   stages (see
-  [Using Factory Components](https://docs.warp.dev/factories/shared-components/)
+  [Using Factory Components](https://docs.warp.dev/factories/shared-components/), [Hosting your own Factory Components](https://docs.warp.dev/factories/shared-components/hosting-your-own/),
   and the
   [blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)).
 - **One foreman per factory**: Exactly one worker declares

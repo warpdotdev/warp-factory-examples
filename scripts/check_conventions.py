@@ -54,6 +54,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import yaml
 from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
@@ -135,6 +136,8 @@ BLUEPRINT_EXAMPLES = {
     "pqc-migration",
     "cve-remediation",
     "poteto-factory",
+    "self-hosted-components-consumer",
+    "hybrid-warp-and-self-hosted-components",
 }
 
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---(?:\n|$)", re.DOTALL)
@@ -182,6 +185,267 @@ def example_dirs(root: Path) -> list[Path]:
         return []
     return sorted(d for d in examples.iterdir() if (d / "factory.yaml").is_file())
 
+
+def shared_source_dirs(root: Path) -> list[Path]:
+    examples = root / "examples"
+    if not examples.is_dir():
+        return []
+    return sorted(
+        d
+        for d in examples.iterdir()
+        if (d / "warp-factory-component-exports.yaml").is_file()
+    )
+
+
+
+SHARED_EXPORT_TOP_KEYS = {"schemaVersion", "displayName", "bundles"}
+SHARED_OBJECT_KINDS = {
+    "blueprints",
+    "workers",
+    "settings",
+    "runners",
+    "automations",
+    "scorers",
+    "routers",
+    "skills",
+}
+SETTINGS_FORBIDDEN_KEYS = {
+    "schemaVersion",
+    "name",
+    "alias",
+    "repositories",
+    "codeForges",
+    "blueprint",
+    "coordinatorAgent",
+}
+
+
+def _shared_object_exists(source: Path, kind: str, name: str) -> bool:
+    if kind == "blueprints":
+        return (source / "blueprints" / name / "blueprint.yaml").is_file()
+    if kind == "workers":
+        return (
+            (source / "workers" / name / "worker.md").is_file()
+            or (source / "agents" / name / "agent.md").is_file()
+        )
+    if kind == "settings":
+        return (source / "settings" / f"{name}.yaml").is_file()
+    if kind == "runners":
+        return (source / "runners" / f"{name}.yaml").is_file()
+    if kind == "automations":
+        return (
+            (source / "automations" / name / "automation.md").is_file()
+            or (source / "automations" / f"{name}.md").is_file()
+        )
+    if kind == "scorers":
+        return (source / "scorers" / name / "scorer.md").is_file()
+    if kind == "routers":
+        return (source / "routers" / f"{name}.yaml").is_file()
+    if kind == "skills":
+        return (source / "skills" / name / "SKILL.md").is_file()
+    return False
+
+
+SHARED_IMPORT_TOP_KEYS = {"source", "path", "bundles"} | SHARED_OBJECT_KINDS
+SHARED_IMPORT_SOURCE_KEYS = {"owner", "repo", "codeForge", "ref"}
+SHARED_SELECTOR_KEYS = {"include", "exclude"}
+
+
+def _load_yaml_mapping(path: Path, root: Path, problems: list[str]) -> dict | None:
+    rel = path.relative_to(root)
+    try:
+        data = yaml.safe_load(path.read_text())
+    except yaml.YAMLError as err:
+        problems.append(f"{rel}: invalid YAML: {err}")
+        return None
+    if not isinstance(data, dict):
+        problems.append(f"{rel}: expected a YAML mapping, got {type(data).__name__}")
+        return None
+    return data
+
+
+def _is_non_empty_str(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def check_import_file(imp_file: Path, root: Path, problems: list[str]) -> None:
+    rel = imp_file.relative_to(root)
+    data = _load_yaml_mapping(imp_file, root, problems)
+    if data is None:
+        return
+
+    for key in data:
+        if key not in SHARED_IMPORT_TOP_KEYS:
+            problems.append(
+                f"{rel}: unknown top-level field {key!r} (allowed: {sorted(SHARED_IMPORT_TOP_KEYS)})"
+            )
+
+    if "source" not in data:
+        problems.append(f"{rel}: import file must declare required field 'source'")
+    else:
+        source = data["source"]
+        if isinstance(source, str):
+            if not source.strip() or "/" not in source:
+                problems.append(
+                    f"{rel}: 'source' shorthand must be a non-empty '<owner>/<repo>' reference"
+                )
+        elif isinstance(source, dict):
+            for key in source:
+                if key not in SHARED_IMPORT_SOURCE_KEYS:
+                    problems.append(
+                        f"{rel}: source has unknown field {key!r} "
+                        f"(allowed: {sorted(SHARED_IMPORT_SOURCE_KEYS)})"
+                    )
+            for req in ("owner", "repo"):
+                if not _is_non_empty_str(source.get(req)):
+                    problems.append(f"{rel}: source.{req} must be a non-empty string")
+            for opt in ("codeForge", "ref"):
+                if opt in source and not _is_non_empty_str(source[opt]):
+                    problems.append(f"{rel}: source.{opt} must be a non-empty string")
+        else:
+            problems.append(
+                f"{rel}: 'source' must be a non-empty string or mapping, got {type(source).__name__}"
+            )
+
+    if "path" in data and not _is_non_empty_str(data["path"]):
+        problems.append(f"{rel}: 'path' must be a non-empty string")
+
+    if "bundles" in data:
+        bundles = data["bundles"]
+        if not isinstance(bundles, list) or not bundles or not all(_is_non_empty_str(b) for b in bundles):
+            problems.append(f"{rel}: 'bundles' must be a non-empty list of strings")
+
+    for kind in SHARED_OBJECT_KINDS:
+        if kind not in data:
+            continue
+        selector = data[kind]
+        if not isinstance(selector, dict):
+            problems.append(f"{rel}: {kind!r} selector must be a mapping")
+            continue
+        for key in selector:
+            if key not in SHARED_SELECTOR_KEYS:
+                problems.append(
+                    f"{rel}: {kind}.{key} is unknown (allowed: {sorted(SHARED_SELECTOR_KEYS)})"
+                )
+        inc = selector.get("include")
+        if not isinstance(inc, list) or not inc or not all(_is_non_empty_str(x) for x in inc):
+            problems.append(f"{rel}: {kind}.include must be a non-empty list of strings")
+        if "exclude" in selector:
+            exc = selector["exclude"]
+            if not isinstance(exc, list) or not all(_is_non_empty_str(x) for x in exc):
+                problems.append(f"{rel}: {kind}.exclude must be a list of strings")
+
+
+def check_shared_source_manifest(source: Path, root: Path, problems: list[str]) -> None:
+    manifest = source / "warp-factory-component-exports.yaml"
+    rel_manifest = manifest.relative_to(root)
+    data = _load_yaml_mapping(manifest, root, problems)
+    if data is None:
+        return
+
+    for key in data:
+        if key not in SHARED_EXPORT_TOP_KEYS:
+            problems.append(
+                f"{rel_manifest}: unknown top-level field {key!r} "
+                f"(allowed: {sorted(SHARED_EXPORT_TOP_KEYS)})"
+            )
+
+    schema_version = data.get("schemaVersion")
+    if schema_version != "v1alpha1":
+        problems.append(
+            f"{rel_manifest}: schemaVersion must be 'v1alpha1' (found {schema_version!r})"
+        )
+
+    if "displayName" in data and not _is_non_empty_str(data["displayName"]):
+        problems.append(f"{rel_manifest}: displayName must be a non-empty string")
+
+    if "bundles" in data:
+        bundles = data["bundles"]
+        if not isinstance(bundles, dict):
+            problems.append(
+                f"{rel_manifest}: 'bundles' must be a mapping, got {type(bundles).__name__}"
+            )
+        else:
+            for bundle_name, bundle_spec in bundles.items():
+                if not _is_non_empty_str(bundle_name):
+                    problems.append(f"{rel_manifest}: bundle name must be a non-empty string")
+                    continue
+                if not isinstance(bundle_spec, dict) or not bundle_spec:
+                    problems.append(
+                        f"{rel_manifest}: bundle {bundle_name!r} must be a non-empty mapping"
+                    )
+                    continue
+                for kind, members in bundle_spec.items():
+                    if kind not in SHARED_OBJECT_KINDS:
+                        problems.append(
+                            f"{rel_manifest}: bundle {bundle_name!r} has unknown kind {kind!r} "
+                            f"(allowed: {sorted(SHARED_OBJECT_KINDS)})"
+                        )
+                        continue
+                    if not isinstance(members, list) or not members or not all(_is_non_empty_str(m) for m in members):
+                        problems.append(
+                            f"{rel_manifest}: bundle {bundle_name!r} field {kind!r} must be a non-empty list of strings"
+                        )
+                        continue
+                    for item in members:
+                        if not _shared_object_exists(source, kind, item):
+                            problems.append(
+                                f"{rel_manifest}: bundle {bundle_name!r} exports missing {kind} member {item!r}"
+                            )
+
+    # Validate settings/*.yaml parse cleanly and do not set forbidden factory-identity keys.
+    for settings_file in sorted((source / "settings").glob("*.yaml")):
+        settings_data = _load_yaml_mapping(settings_file, root, problems)
+        if settings_data is None:
+            continue
+        for key in settings_data:
+            if key in SETTINGS_FORBIDDEN_KEYS:
+                problems.append(
+                    f"{settings_file.relative_to(root)}: shared settings block cannot set {key!r}"
+                )
+
+    # Validate blueprint prompt file references exist.
+    for bp_file in sorted((source / "blueprints").glob("*/blueprint.yaml")):
+        bp_dir = bp_file.parent
+        for match in re.finditer(r"^\s*file:\s*(\S+)\s*$", bp_file.read_text(), re.M):
+            target = match.group(1).strip("\"'")
+            if not (bp_dir / target).is_file():
+                problems.append(
+                    f"{bp_file.relative_to(root)}: prompt file {target!r} does not exist under {bp_dir.relative_to(root)}"
+                )
+
+    # Validate local runner: references and scorer worker references inside the shared source.
+    runners = {p.stem for p in (source / "runners").glob("*.yaml")}
+    worker_root = source / "workers" if (source / "workers").is_dir() else source / "agents"
+    workers = (
+        {p.name for p in worker_root.iterdir() if p.is_dir()}
+        if worker_root.is_dir()
+        else set()
+    )
+    for path in list(source.rglob("*.yaml")) + list(source.rglob("*.md")):
+        if path.name.endswith(".yaml") and path.parent.name == "runners":
+            continue
+        for match in re.finditer(r"^\s*runner:\s*(\S+)\s*$", path.read_text(), re.M):
+            name = match.group(1).strip("\"'")
+            if name in ("null", "~") or name.startswith("{"):
+                continue
+            if name not in runners:
+                problems.append(
+                    f"{path.relative_to(root)}: runner {name!r} has no "
+                    f"runners/{name}.yaml (have: {sorted(runners) or 'none'})"
+                )
+    for scorer in (source / "scorers").glob("*/scorer.md"):
+        body = scorer.read_text()
+        block = re.search(r"^(?:workers|agents):\n((?:\s*-\s*\S+\n)+)", body, re.M)
+        if not block:
+            continue
+        for name in re.findall(r"-\s*(\S+)", block.group(1)):
+            if name not in workers:
+                problems.append(
+                    f"{scorer.relative_to(root)}: scores worker {name!r}, "
+                    f"which is not a declared directory under {worker_root.name}/ "
+                    f"(have: {sorted(workers)})"
+                )
 
 def check_structure(root: Path, problems: list[str]) -> None:
     for example in example_dirs(root):
@@ -236,13 +500,46 @@ def check_structure(root: Path, problems: list[str]) -> None:
             else set()
         )
 
-        # runner: references resolve.
+        imported_aliases: set[str] = set()
+        if (example / "imports").is_dir():
+            for imp_file in sorted((example / "imports").glob("*.yaml")):
+                alias = imp_file.stem
+                if alias in ("warp", "team"):
+                    problems.append(
+                        f"{imp_file.relative_to(root)}: import alias {alias!r} is reserved"
+                    )
+                else:
+                    imported_aliases.add(alias)
+                check_import_file(imp_file, root, problems)
+            for subdir in ("workers", "runners", "automations", "scorers", "routers"):
+                sub_path = example / subdir
+                if not sub_path.is_dir():
+                    continue
+                for entry in sorted(sub_path.iterdir()):
+                    if entry.name.startswith("@"):
+                        ref_alias = entry.name[1:]
+                        if ref_alias not in imported_aliases:
+                            problems.append(
+                                f"{entry.relative_to(root)}: override directory '@{ref_alias}' references "
+                                f"undeclared import alias {ref_alias!r}"
+                            )
+
+        # runner: references resolve to a local runner or a declared imports/<alias>.yaml.
         for path in list(example.rglob("*.yaml")) + list(example.rglob("*.md")):
             if path.name.endswith(".yaml") and path.parent.name == "runners":
                 continue
             for match in re.finditer(r"^\s*runner:\s*(\S+)\s*$", path.read_text(), re.M):
                 name = match.group(1).strip("\"'")
                 if name in ("null", "~"):
+                    continue
+                if "/" in name:
+                    alias, _, _ = name.partition("/")
+                    if alias not in imported_aliases:
+                        problems.append(
+                            f"{path.relative_to(root)}: imported runner {name!r} references "
+                            f"undeclared import alias {alias!r} "
+                            f"(have: {sorted(imported_aliases) or 'none'})"
+                        )
                     continue
                 if name not in runners:
                     problems.append(
@@ -287,6 +584,34 @@ def check_structure(root: Path, problems: list[str]) -> None:
                 f"{len(foremen)} ({foremen or 'none'})"
             )
 
+    for source in shared_source_dirs(root):
+        rel = source.relative_to(root)
+        if re.match(r"^[0-9]+-", source.name):
+            problems.append(
+                f"{rel}: example directory must use a descriptive name without a numeric prefix"
+            )
+        if (source / "factory.yaml").is_file():
+            problems.append(
+                f"{rel}: shared-source directory must not contain both "
+                "warp-factory-component-exports.yaml and factory.yaml"
+            )
+        if (source / "agents").is_dir() and (source / "workers").is_dir():
+            problems.append(
+                f"{rel}: cannot combine agents/ and workers/ in the same shared-source directory"
+            )
+        readme = source / "README.md"
+        if readme.is_file():
+            in_fence = False
+            for lineno, line in enumerate(readme.read_text().splitlines(), start=1):
+                if line.lstrip().startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if not in_fence and re.match(r"^#\s+[0-9]+:", line):
+                    problems.append(
+                        f"{readme.relative_to(root)}:{lineno}: example README H1 must not have a numeric prefix"
+                    )
+        check_shared_source_manifest(source, root, problems)
+
 
 def markdown_files(root: Path) -> list[Path]:
     return [
@@ -297,7 +622,7 @@ def markdown_files(root: Path) -> list[Path]:
 
 
 def check_example_links(root: Path, problems: list[str]) -> None:
-    known = {d.name for d in example_dirs(root)}
+    known = {d.name for d in example_dirs(root)} | {d.name for d in shared_source_dirs(root)}
     for path in markdown_files(root):
         for match in re.finditer(r"(?<![a-z0-9-])examples/([a-z0-9][a-z0-9-]*)", path.read_text()):
             name = match.group(1)
