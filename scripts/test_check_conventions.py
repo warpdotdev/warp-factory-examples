@@ -500,5 +500,40 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("must not contain both", result.stdout)
 
+    def test_shared_source_manifest_catches_invalid_export_and_forbidden_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_example(root)
+            source = root / "examples" / "shared-components-source"
+            (source / "settings").mkdir(parents=True)
+            (source / "README.md").write_text("# Shared components source\n")
+            (source / "settings" / "org-defaults.yaml").write_text(
+                "workerDefaults:\n  model: auto\n"
+            )
+            (source / "warp-factory-component-exports.yaml").write_text(
+                "schemaVersion: v1alpha1\n"
+                "bundles:\n"
+                "  base:\n"
+                "    settings:\n"
+                "      - missing-settings\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("exports missing settings member 'missing-settings'", result.stdout)
+
+            (source / "warp-factory-component-exports.yaml").write_text(
+                "schemaVersion: v1alpha1\n"
+                "bundles:\n"
+                "  base:\n"
+                "    settings:\n"
+                "      - org-defaults\n"
+            )
+            (source / "settings" / "org-defaults.yaml").write_text(
+                "name: forbidden-factory-name\nworkerDefaults:\n  model: auto\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("shared settings block cannot set 'name'", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()

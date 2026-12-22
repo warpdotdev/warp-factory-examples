@@ -26,23 +26,31 @@ jobs:
             exit 1
           fi
 
-      - name: Validate every example against the server parser
+      - name: Validate every factory example against the server parser
         run: |
+          prod_has_imports=$(curl -sf "https://app.warp.dev/api/v1/factory-files/schemas/$PINNED_SCHEMA_VERSION" | python3 -c 'import json,sys; d=json.load(sys.stdin).get("documents",{}); print("yes" if "import.schema.json" in d else "no")')
+          echo "app.warp.dev advertises import.schema.json: $prod_has_imports"
+
           status=0
           for ex in examples/*/; do
             if [ -f "${ex}warp-factory-component-exports.yaml" ] && [ ! -f "${ex}factory.yaml" ]; then
-              echo "Skipping factory.yaml server validation for shared-source directory $ex (checked by check_conventions.py)."
+              echo "Skipping factory.yaml server validation for shared-source package $ex (validated by check_conventions.py)."
               continue
             fi
+            server_args=()
+            if [ -d "${ex}imports" ] && [ "$prod_has_imports" != "yes" ]; then
+              echo "::notice::$ex uses imports/<alias>.yaml, which app.warp.dev does not yet advertise in $PINNED_SCHEMA_VERSION; validating against https://staging.warp.dev."
+              server_args=(--server-root "https://staging.warp.dev")
+            fi
             echo "::group::$ex"
-            python3 scripts/validate_factory_files.py "$ex" && code=0 || code=$?
+            python3 scripts/validate_factory_files.py "${server_args[@]}" "$ex" && code=0 || code=$?
             if [ "$code" -eq 2 ]; then
               # Exit 2 means the tree was not checked at all, which is
               # sometimes a transient server rejection. Retry once before
               # treating it as a failure.
               echo "$ex was not validated; retrying once."
               sleep 10
-              python3 scripts/validate_factory_files.py "$ex" && code=0 || code=$?
+              python3 scripts/validate_factory_files.py "${server_args[@]}" "$ex" && code=0 || code=$?
             fi
             echo "::endgroup::"
             if [ "$code" -eq 2 ]; then
@@ -54,7 +62,7 @@ jobs:
           done
           exit $status
 
-      - name: Check repository conventions
+      - name: Check repository conventions and shared-source manifests
         run: python3 scripts/check_conventions.py
 
       - name: Unit tests for the helper scripts

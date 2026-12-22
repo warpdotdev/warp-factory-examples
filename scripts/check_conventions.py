@@ -196,6 +196,206 @@ def shared_source_dirs(root: Path) -> list[Path]:
     )
 
 
+
+SHARED_EXPORT_TOP_KEYS = {"schemaVersion", "displayName", "bundles"}
+SHARED_OBJECT_KINDS = {
+    "blueprints",
+    "workers",
+    "settings",
+    "runners",
+    "automations",
+    "scorers",
+    "routers",
+    "skills",
+}
+SETTINGS_FORBIDDEN_KEYS = {
+    "schemaVersion",
+    "name",
+    "alias",
+    "repositories",
+    "codeForges",
+    "blueprint",
+    "coordinatorAgent",
+}
+
+
+def _shared_object_exists(source: Path, kind: str, name: str) -> bool:
+    if kind == "blueprints":
+        return (source / "blueprints" / name / "blueprint.yaml").is_file()
+    if kind == "workers":
+        return (
+            (source / "workers" / name / "worker.md").is_file()
+            or (source / "agents" / name / "agent.md").is_file()
+        )
+    if kind == "settings":
+        return (source / "settings" / f"{name}.yaml").is_file()
+    if kind == "runners":
+        return (source / "runners" / f"{name}.yaml").is_file()
+    if kind == "automations":
+        return (
+            (source / "automations" / name / "automation.md").is_file()
+            or (source / "automations" / f"{name}.md").is_file()
+        )
+    if kind == "scorers":
+        return (source / "scorers" / name / "scorer.md").is_file()
+    if kind == "routers":
+        return (source / "routers" / f"{name}.yaml").is_file()
+    if kind == "skills":
+        return (source / "skills" / name / "SKILL.md").is_file()
+    return False
+
+
+def check_shared_source_manifest(source: Path, root: Path, problems: list[str]) -> None:
+    manifest = source / "warp-factory-component-exports.yaml"
+    rel_manifest = manifest.relative_to(root)
+    lines = manifest.read_text().splitlines()
+
+    schema_version: str | None = None
+    in_bundles = False
+    current_bundle: str | None = None
+    current_kind: str | None = None
+    bundle_indent: int | None = None
+    kind_indent: int | None = None
+
+    for lineno, raw in enumerate(lines, start=1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        if indent == 0:
+            in_bundles = False
+            current_bundle = None
+            current_kind = None
+            bundle_indent = None
+            kind_indent = None
+            if ":" not in stripped:
+                problems.append(f"{rel_manifest}:{lineno}: invalid top-level YAML line {stripped!r}")
+                continue
+            key, _, val = stripped.partition(":")
+            key = key.strip()
+            val = val.strip().strip("\"'")
+            if key not in SHARED_EXPORT_TOP_KEYS:
+                problems.append(
+                    f"{rel_manifest}:{lineno}: unknown top-level field {key!r} "
+                    f"(allowed: {sorted(SHARED_EXPORT_TOP_KEYS)})"
+                )
+            elif key == "schemaVersion":
+                schema_version = val
+            elif key == "bundles":
+                in_bundles = True
+            continue
+
+        if not in_bundles:
+            continue
+
+        if bundle_indent is None:
+            bundle_indent = indent
+        if indent == bundle_indent:
+            current_kind = None
+            kind_indent = None
+            if not stripped.endswith(":"):
+                problems.append(f"{rel_manifest}:{lineno}: expected bundle mapping header, got {stripped!r}")
+                continue
+            current_bundle = stripped[:-1].strip()
+            continue
+
+        if current_bundle is None:
+            continue
+
+        if kind_indent is None:
+            kind_indent = indent
+        if indent == kind_indent:
+            if ":" not in stripped:
+                problems.append(
+                    f"{rel_manifest}:{lineno}: bundle {current_bundle!r} expected kind entry, got {stripped!r}"
+                )
+                continue
+            kind, _, rest = stripped.partition(":")
+            kind = kind.strip()
+            rest = rest.strip()
+            if kind not in SHARED_OBJECT_KINDS:
+                problems.append(
+                    f"{rel_manifest}:{lineno}: bundle {current_bundle!r} has unknown kind {kind!r} "
+                    f"(allowed: {sorted(SHARED_OBJECT_KINDS)})"
+                )
+                current_kind = None
+                continue
+            current_kind = kind
+            if rest.startswith("[") and rest.endswith("]"):
+                for item in (s.strip().strip("\"'") for s in rest[1:-1].split(",") if s.strip()):
+                    if not _shared_object_exists(source, kind, item):
+                        problems.append(
+                            f"{rel_manifest}:{lineno}: bundle {current_bundle!r} exports missing {kind} member {item!r}"
+                        )
+            continue
+
+        if current_kind and stripped.startswith("- "):
+            item = stripped[2:].strip().strip("\"'")
+            if not _shared_object_exists(source, current_kind, item):
+                problems.append(
+                    f"{rel_manifest}:{lineno}: bundle {current_bundle!r} exports missing {current_kind} member {item!r}"
+                )
+
+    if schema_version != "v1alpha1":
+        problems.append(
+            f"{rel_manifest}: schemaVersion must be 'v1alpha1' (found {schema_version!r})"
+        )
+
+    # Validate settings/*.yaml do not set forbidden factory-identity keys.
+    for settings_file in sorted((source / "settings").glob("*.yaml")):
+        for lineno, line in enumerate(settings_file.read_text().splitlines(), start=1):
+            if not line or line.startswith((" ", "\t", "#")) or ":" not in line:
+                continue
+            key = line.partition(":")[0].strip()
+            if key in SETTINGS_FORBIDDEN_KEYS:
+                problems.append(
+                    f"{settings_file.relative_to(root)}:{lineno}: shared settings block cannot set {key!r}"
+                )
+
+    # Validate blueprint prompt file references exist.
+    for bp_file in sorted((source / "blueprints").glob("*/blueprint.yaml")):
+        bp_dir = bp_file.parent
+        for match in re.finditer(r"^\s*file:\s*(\S+)\s*$", bp_file.read_text(), re.M):
+            target = match.group(1).strip("\"'")
+            if not (bp_dir / target).is_file():
+                problems.append(
+                    f"{bp_file.relative_to(root)}: prompt file {target!r} does not exist under {bp_dir.relative_to(root)}"
+                )
+
+    # Validate local runner: references and scorer worker references inside the shared source.
+    runners = {p.stem for p in (source / "runners").glob("*.yaml")}
+    worker_root = source / "workers" if (source / "workers").is_dir() else source / "agents"
+    workers = (
+        {p.name for p in worker_root.iterdir() if p.is_dir()}
+        if worker_root.is_dir()
+        else set()
+    )
+    for path in list(source.rglob("*.yaml")) + list(source.rglob("*.md")):
+        if path.name.endswith(".yaml") and path.parent.name == "runners":
+            continue
+        for match in re.finditer(r"^\s*runner:\s*(\S+)\s*$", path.read_text(), re.M):
+            name = match.group(1).strip("\"'")
+            if name in ("null", "~") or name.startswith("{"):
+                continue
+            if name not in runners:
+                problems.append(
+                    f"{path.relative_to(root)}: runner {name!r} has no "
+                    f"runners/{name}.yaml (have: {sorted(runners) or 'none'})"
+                )
+    for scorer in (source / "scorers").glob("*/scorer.md"):
+        body = scorer.read_text()
+        block = re.search(r"^(?:workers|agents):\n((?:\s*-\s*\S+\n)+)", body, re.M)
+        if not block:
+            continue
+        for name in re.findall(r"-\s*(\S+)", block.group(1)):
+            if name not in workers:
+                problems.append(
+                    f"{scorer.relative_to(root)}: scores worker {name!r}, "
+                    f"which is not a declared directory under {worker_root.name}/ "
+                    f"(have: {sorted(workers)})"
+                )
+
+
 def check_structure(root: Path, problems: list[str]) -> None:
     for example in example_dirs(root):
         rel = example.relative_to(root)
@@ -341,6 +541,7 @@ def check_structure(root: Path, problems: list[str]) -> None:
                     problems.append(
                         f"{readme.relative_to(root)}:{lineno}: example README H1 must not have a numeric prefix"
                     )
+        check_shared_source_manifest(source, root, problems)
 
 
 def markdown_files(root: Path) -> list[Path]:
