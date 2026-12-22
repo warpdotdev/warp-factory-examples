@@ -1,0 +1,34 @@
+blueprint:
+  worker: foreman
+  start:
+    to: triage
+  stages:
+    triage:
+      worker: foreman
+      inputs: The incoming request, linked issue or thread, and repository context.
+      outputs: Confirmed scope, target repository, and whether human clarification is needed.
+      prompt:
+        file: stages/triage.md
+      to: implement
+    implement:
+      worker: implementer
+      inputs: Confirmed scope and acceptance criteria from triage.
+      outputs: A draft pull request, test results, and a concise change summary.
+      prompt:
+        file: stages/implement.md
+      to: review
+    review:
+      worker: reviewer
+      inputs: The draft pull request, diff, and verification results from implement.
+      outputs: Independent review verdict (approve or request changes) and actionable findings.
+      prompt:
+        file: stages/review.md
+      gates:
+        human-merge-decision:
+          prompt: Review the pull request and decide whether to merge or request follow-up changes.
+          outputs: Approved for merge, or requested changes for the implementer.
+      to:
+        - stage: implement
+          when: Review or human feedback requests changes.
+        - stage: end
+          when: Review passes and human feedback approves the pull request.

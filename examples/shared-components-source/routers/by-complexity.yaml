@@ -1,0 +1,4 @@
+type: complexity
+default: gpt-6-1-sol-high
+routing:
+  easy: claude-4-5-haiku

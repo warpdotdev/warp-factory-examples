@@ -1,0 +1,2 @@
+extends: platform/by-task
+default: claude-5-5-opus-high

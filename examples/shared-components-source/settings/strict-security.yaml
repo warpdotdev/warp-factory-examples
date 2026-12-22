@@ -1,0 +1,8 @@
+extends: org-defaults
+credentialStrategy: CREATOR
+networkPolicy:
+  allowedHosts:
+    - github.com
+    - api.github.com
+    - registry.npmjs.org
+    - pypi.org

@@ -1,0 +1,20 @@
+schemaVersion: v1alpha1
+name: hybrid-components-factory
+description: >-
+  Combines Warp-hosted Factory Components (warp/core@^1 and
+  warp/core/task-worker@^1) with self-hosted org defaults, runners, model
+  routers, scorers, and skills imported via imports/platform.yaml.
+alias: Hybrid
+extends: platform/org-defaults
+repositories:
+  - owner: acme
+    name: web-app
+  - owner: acme
+    name: factory-components
+blueprint:
+  extends: warp/core@^1
+  workers:
+    warp/core/task-worker: task-worker
+  params:
+    implement:
+      visual_verification: always

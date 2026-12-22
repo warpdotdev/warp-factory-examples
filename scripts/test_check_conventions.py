@@ -439,5 +439,66 @@ class CheckConventionsTest(unittest.TestCase):
             self.assertIn("README.md:1", result.stdout)
 
 
+    def test_factory_components_proper_name_allowed_without_hiding_bare_factory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_example(root)
+            (root / "README.md").write_text(
+                "Factory Components give you reusable workflows via Factory MCP.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+            (root / "README.md").write_text(
+                "Factory Components configure your Factory.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("README.md:1", result.stdout)
+
+    def test_imported_runner_reference_checks_declared_import_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = write_clean_workers_example(root)
+            (example / "imports").mkdir()
+            (example / "imports" / "platform.yaml").write_text(
+                "source: github.com:acme/factory-components@main\nrunners:\n  include: [linux-build]\n"
+            )
+            (example / "factory.yaml").write_text(
+                FACTORY.replace("agentDefaults:", "workerDefaults:")
+                + "  runner: platform/linux-build\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+            (example / "factory.yaml").write_text(
+                FACTORY.replace("agentDefaults:", "workerDefaults:")
+                + "  runner: missing/linux-build\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("undeclared import alias 'missing'", result.stdout)
+
+    def test_shared_source_directory_recognized_and_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clean_example(root)
+            source = root / "examples" / "shared-components-source"
+            source.mkdir(parents=True)
+            (source / "warp-factory-component-exports.yaml").write_text(
+                "schemaVersion: v1alpha1\ndisplayName: Acme Components\n"
+            )
+            (source / "README.md").write_text("# Shared components source\n")
+            (root / "README.md").write_text(
+                "See examples/shared-components-source for shared components.\n"
+            )
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+            (source / "factory.yaml").write_text("schemaVersion: v1alpha1\n")
+            result = run_checker(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("must not contain both", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()

@@ -51,7 +51,7 @@ warp-default-blueprint/
 workers to local overlays under `workers/` using `blueprint.workers`. Every
 incoming request arrives at the foreman, which routes it down one of two paths
 provided by `warp/core@^1` (see
-[Using shared factory components](https://docs.warp.dev/factories/shared-components/)):
+[Using Factory Components](https://docs.warp.dev/factories/shared-components/)):
 
 - **Questions (`research`)**: Bounded informational questions ("how does X
   work?", "do we support Y?") go to the researcher. It inspects your

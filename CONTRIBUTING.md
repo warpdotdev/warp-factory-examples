@@ -54,6 +54,11 @@
     `blueprints` for individual definitions once context is clear.
   - **Factory Workers** is the feature name; use lowercase `worker` or
     `workers` when describing files under `workers/` and `workerDefaults`.
+  - **Factory Components** is the capitalized product name and takes plural
+    agreement ("Factory Components give," "are," "provide"). Use natural
+    "Warp-hosted" vs. "hosting your own" framing; keep individual component
+    kinds (`blueprint`, `worker`, `runner`, `router`, `settings`, `scorer`,
+    `automation`, `skill`) lowercase.
   - Files copied verbatim from elsewhere are exempt; see below.
 <!-- terminology-allow-end -->
 

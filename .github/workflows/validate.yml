@@ -30,6 +30,10 @@ jobs:
         run: |
           status=0
           for ex in examples/*/; do
+            if [ -f "${ex}warp-factory-component-exports.yaml" ] && [ ! -f "${ex}factory.yaml" ]; then
+              echo "Skipping factory.yaml server validation for shared-source directory $ex (checked by check_conventions.py)."
+              continue
+            fi
             echo "::group::$ex"
             python3 scripts/validate_factory_files.py "$ex" && code=0 || code=$?
             if [ "$code" -eq 2 ]; then

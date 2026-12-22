@@ -88,7 +88,15 @@ VERBATIM_PRODUCT_STRINGS = ("<Factory name>",)
 # Proper names that contain "Factory" and are allowed anywhere in the repo.
 # Masked in `scan` (rather than skipping the whole line) so a bare "Factory"
 # elsewhere on the same line is still caught.
-ALLOWED_PROPER_NAMES = ("Open Factory Spec",)
+ALLOWED_PROPER_NAMES = (
+    "Open Factory Spec",
+    "Factory Components",
+    "Factory Blueprints",
+    "Factory Workers",
+    "Factory Skills",
+    "Factory Automations",
+    "Factory MCP",
+)
 
 # Proper names an example quotes verbatim, keyed by the example's path prefix.
 # examples/poteto-factory reproduces a published diagram, so its factory name
@@ -127,6 +135,8 @@ BLUEPRINT_EXAMPLES = {
     "pqc-migration",
     "cve-remediation",
     "poteto-factory",
+    "self-hosted-components-consumer",
+    "hybrid-warp-and-self-hosted-components",
 }
 
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---(?:\n|$)", re.DOTALL)
@@ -173,6 +183,17 @@ def example_dirs(root: Path) -> list[Path]:
     if not examples.is_dir():
         return []
     return sorted(d for d in examples.iterdir() if (d / "factory.yaml").is_file())
+
+
+def shared_source_dirs(root: Path) -> list[Path]:
+    examples = root / "examples"
+    if not examples.is_dir():
+        return []
+    return sorted(
+        d
+        for d in examples.iterdir()
+        if (d / "warp-factory-component-exports.yaml").is_file()
+    )
 
 
 def check_structure(root: Path, problems: list[str]) -> None:
@@ -228,13 +249,28 @@ def check_structure(root: Path, problems: list[str]) -> None:
             else set()
         )
 
-        # runner: references resolve.
+        imported_aliases = (
+            {p.stem for p in (example / "imports").glob("*.yaml")}
+            if (example / "imports").is_dir()
+            else set()
+        )
+
+        # runner: references resolve to a local runner or a declared imports/<alias>.yaml.
         for path in list(example.rglob("*.yaml")) + list(example.rglob("*.md")):
             if path.name.endswith(".yaml") and path.parent.name == "runners":
                 continue
             for match in re.finditer(r"^\s*runner:\s*(\S+)\s*$", path.read_text(), re.M):
                 name = match.group(1).strip("\"'")
                 if name in ("null", "~"):
+                    continue
+                if "/" in name:
+                    alias, _, _ = name.partition("/")
+                    if alias not in imported_aliases:
+                        problems.append(
+                            f"{path.relative_to(root)}: imported runner {name!r} references "
+                            f"undeclared import alias {alias!r} "
+                            f"(have: {sorted(imported_aliases) or 'none'})"
+                        )
                     continue
                 if name not in runners:
                     problems.append(
@@ -279,6 +315,33 @@ def check_structure(root: Path, problems: list[str]) -> None:
                 f"{len(foremen)} ({foremen or 'none'})"
             )
 
+    for source in shared_source_dirs(root):
+        rel = source.relative_to(root)
+        if re.match(r"^[0-9]+-", source.name):
+            problems.append(
+                f"{rel}: example directory must use a descriptive name without a numeric prefix"
+            )
+        if (source / "factory.yaml").is_file():
+            problems.append(
+                f"{rel}: shared-source directory must not contain both "
+                "warp-factory-component-exports.yaml and factory.yaml"
+            )
+        if (source / "agents").is_dir() and (source / "workers").is_dir():
+            problems.append(
+                f"{rel}: cannot combine agents/ and workers/ in the same shared-source directory"
+            )
+        readme = source / "README.md"
+        if readme.is_file():
+            in_fence = False
+            for lineno, line in enumerate(readme.read_text().splitlines(), start=1):
+                if line.lstrip().startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if not in_fence and re.match(r"^#\s+[0-9]+:", line):
+                    problems.append(
+                        f"{readme.relative_to(root)}:{lineno}: example README H1 must not have a numeric prefix"
+                    )
+
 
 def markdown_files(root: Path) -> list[Path]:
     return [
@@ -289,7 +352,7 @@ def markdown_files(root: Path) -> list[Path]:
 
 
 def check_example_links(root: Path, problems: list[str]) -> None:
-    known = {d.name for d in example_dirs(root)}
+    known = {d.name for d in example_dirs(root)} | {d.name for d in shared_source_dirs(root)}
     for path in markdown_files(root):
         for match in re.finditer(r"(?<![a-z0-9-])examples/([a-z0-9][a-z0-9-]*)", path.read_text()):
             name = match.group(1)
