@@ -78,3 +78,8 @@ the shared setup procedure.
    monorepo uses a different package manager, build tool, or default branch.
 6. Replace `dockerImage` in `runners/linux-web.yaml` if you do not build on
    Node 22, and set `alias` in `factory.yaml` to your factory's handle.
+
+This example keeps an inline blueprint to show a custom monorepo scoping and
+shared-package escalation flow. If you want to wrap Warp's maintained
+`warp/core@^1` workflow behind a custom intake stage instead, see
+[`examples/embedded-core-blueprint`](../embedded-core-blueprint).

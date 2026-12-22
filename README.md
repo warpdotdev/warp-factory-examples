@@ -24,20 +24,44 @@ configurations, see
 
 ## The examples
 
+### Factory Components
+
+[Factory Components](https://docs.warp.dev/factories/shared-components/) give
+you Warp-maintained blueprints (`warp/core@^1`) and workers (`warp/core/*@^1`)
+that receive compatible updates automatically. Start from the smallest pattern
+that fits your workflow:
+
+- [`examples/core-blueprint-minimal`](examples/core-blueprint-minimal):
+  **Start here for `warp/core@^1`** — one `factory.yaml`, one runner, one
+  GitHub trigger, and zero local `workers/` files.
+- [`examples/core-blueprint-params`](examples/core-blueprint-params):
+  **Tune team policies** — extends `warp/core@^1` with stage `params` and
+  paired `foreman` and `task-worker` overlays (`merge_policy`, `autonomy`,
+  `verification_instructions`).
+- [`examples/embedded-core-blueprint`](examples/embedded-core-blueprint):
+  **Add stages or gates around `warp/core@^1`** — embeds `warp/core@^1` inside
+  a custom outer `engineering` stage with `staffing`, `workers`, `params`, and
+  `gateOverrides`.
+- [`examples/custom-blueprint-shared-workers`](examples/custom-blueprint-shared-workers):
+  **Keep a custom stage graph** — defines an inline two-stage blueprint
+  (`investigate` → `deliver` → `end`) while reusing Warp-hosted
+  `warp/core/*@^1` workers through thin local overlays.
+
 ### Getting started and full workflows
 
-- [`examples/single-repo-quickstart`](examples/single-repo-quickstart):
-  Minimal factory for a single repository. A foreman routes labeled GitHub
-  issues to an implementation worker, which opens a pull request for human
-  review.
 - [`examples/warp-default-blueprint`](examples/warp-default-blueprint):
-  Warp's default multi-stage blueprint for GitHub, Linear, and Slack, with a
-  foreman, task worker, researcher, shared skills, automations, scorers, and a
-  Linux runner.
+  Warp's default multi-stage workflow extending `warp/core@^1` for GitHub,
+  Linear, and Slack, with thin local worker model overlays, shared skills,
+  automations, scorers, and a Linux runner.
+- [`examples/single-repo-quickstart`](examples/single-repo-quickstart):
+  Minimal no-blueprint factory for a single repository with hand-written
+  workers. A foreman routes labeled GitHub issues to an implementation worker,
+  which opens a pull request for human review.
 - [`examples/sdlc-issue-to-pr`](examples/sdlc-issue-to-pr):
-  Multi-stage blueprint taking requests from Slack, Linear, and GitHub through
-  triage, optional specification, implementation, and independent review,
-  extended with a custom macOS worker for iOS builds, skills, and scorers.
+  Multi-stage inline blueprint taking requests from Slack, Linear, and GitHub
+  through triage, optional specification, implementation, and independent
+  review, extended with a custom macOS worker for iOS builds, skills, and
+  scorers.
 - [`examples/product-change-implementation`](examples/product-change-implementation):
   Turns a labeled issue into a human-editable specification in a draft pull
   request, waits for explicit approval of the committed revision, and
@@ -46,18 +70,21 @@ configurations, see
 ### Intake and integrations
 
 - [`examples/slack-to-pr`](examples/slack-to-pr):
-  Request code changes by mentioning the factory in a designated Slack
-  channel. Progress, clarifying questions, and the pull request link stay in
-  the same thread.
+  Extends `warp/core@^1` for Slack channel intake. Mention the factory in one
+  designated Slack channel to keep progress, clarifying questions, and pull
+  request links in the same thread.
 - [`examples/linear-to-pr`](examples/linear-to-pr):
-  Delegate Linear issues from one team to a factory. Progress stays in the
-  agent session and the pull request attaches to the issue for human review.
+  Extends `warp/core@^1` for Linear agent sessions. Delegate Linear issues from
+  one team to a factory and attach the resulting pull request to the issue for
+  human review.
 - [`examples/jira-to-pr`](examples/jira-to-pr):
-  Assign or mention Warp on a Jira Cloud work item in one project to request a
-  code change and return the pull request link in the session and a comment.
+  Extends `warp/core@^1` for Jira Cloud agent sessions. Assign or mention Warp
+  on a Jira work item in one project to return the pull request link in the
+  session and a work-item comment.
 - [`examples/github-assigned-issue`](examples/github-assigned-issue):
-  Start work by assigning a labeled GitHub issue to the factory. Covers
-  assignment-based intake and when to choose it over readiness labels.
+  Extends `warp/core@^1` with zero local worker files for assignment-based
+  GitHub intake. Covers assigning labeled issues and when to choose assignment
+  over readiness labels.
 
 ### Blueprint patterns
 
@@ -109,12 +136,13 @@ configurations, see
   consumer, opening one pull request per changed repository with a
   provider-first merge order.
 - [`examples/multi-harness`](examples/multi-harness):
-  Multi-stage blueprint that coordinates work with the Warp Agent harness,
-  implements changes with Claude Code, and reviews them with Codex using
-  managed secrets.
+  Extends `warp/core@^1` and staffs each role on a different harness: the Warp
+  Agent harness for coordination, Claude Code for `implement`, and Codex for
+  `review` using managed secrets.
 - [`examples/self-hosted-worker`](examples/self-hosted-worker):
-  Runs the quickstart factory on your own infrastructure by selecting a
-  self-hosted worker with `workerHost` and matching the runner platform.
+  Extends `warp/core@^1` with zero local worker files on your own
+  infrastructure by selecting a self-hosted worker with `workerHost` and
+  matching the runner platform.
 - [`examples/github-skill`](examples/github-skill):
   Version a shared GitHub skill in your factory repository and review updates
   in pull requests, starting from a pre-MCP CLI baseline.
@@ -160,10 +188,16 @@ and its component guides:
   and [`webhooks/<name>.yaml`](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/webhooks.md).
   Renaming a resource means moving its file or directory.
 - **Blueprints**: Multi-stage workflows, transitions, and human gates are
-  declared under `blueprint` in `factory.yaml` (see the
+  declared under `blueprint` in `factory.yaml`, either by extending a published
+  shared blueprint (`blueprint.extends: warp/core@^1`) or declaring inline
+  stages (see
+  [Using Factory Components](https://docs.warp.dev/factories/shared-components/)
+  and the
   [blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)).
 - **One foreman per factory**: Exactly one worker declares
-  `workerRole: FOREMAN`.
+  `workerRole: FOREMAN` (or `extends: warp/core/foreman@^1`). Factories that
+  extend `warp/core@^1` inherit Warp's hosted foreman automatically and can
+  omit local `workers/`.
 - **Harness or model**: `model` (shorthand for the Warp Agent harness) and
   `harness` are mutually exclusive; `workerDefaults` must declare one of them.
 - **Overrides replace**: Declaring `secrets` or `mcpServers` on a worker or

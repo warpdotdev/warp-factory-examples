@@ -1,20 +1,20 @@
 # Warp's default blueprint
 
-This example is Warp's default multi-stage blueprint for GitHub, Linear, and
-Slack. It answers codebase questions through read-only research and turns
-change requests into reviewed pull requests with human checkpoints along the
-way. Read the files to see how Warp's defaults work, or copy the directory into
-your own repository to customize and version it.
+This example extends Warp's published [`warp/core@^1`](https://docs.warp.dev/factories/shared-components/)
+blueprint for GitHub, Linear, and Slack. It answers codebase questions through
+read-only research and turns change requests into reviewed pull requests with
+human checkpoints along the way, while automatically receiving compatible
+updates within `warp/core` major version `1`.
 
 ## File structure
 
 ```text
 warp-default-blueprint/
-├── factory.yaml                                    # Repositories, integrations, defaults, and blueprint workflow
+├── factory.yaml                                    # Repositories, integrations, defaults, and warp/core@^1 blueprint
 ├── workers/
-│   ├── foreman/worker.md                           # Talks with users, routes requests, relays questions and PRs
-│   ├── task-worker/worker.md                       # Runs triage, spec, implement, and review for changes
-│   └── researcher/worker.md                        # Answers bounded read-only questions with citations
+│   ├── foreman/worker.md                           # Thin overlay extending warp/core/foreman@^1
+│   ├── task-worker/worker.md                       # Thin overlay extending warp/core/task-worker@^1
+│   └── researcher/worker.md                        # Thin overlay extending warp/core/researcher@^1
 ├── skills/                                         # Shared instructions loaded by workers on demand
 │   ├── code-quality/SKILL.md                       # Code quality standard for implementation and review
 │   ├── code-review/SKILL.md                        # Review criteria, severities, and finding format
@@ -47,9 +47,11 @@ warp-default-blueprint/
 
 ## How it works
 
-Every incoming request arrives at the foreman, which routes it down one of two
-paths defined in `factory.yaml` (see the
-[Open Factory Spec blueprints guide](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)):
+`factory.yaml` sets `blueprint.extends: warp/core@^1` and maps the three hosted
+workers to local overlays under `workers/` using `blueprint.workers`. Every
+incoming request arrives at the foreman, which routes it down one of two paths
+provided by `warp/core@^1` (see
+[Using Factory Components](https://docs.warp.dev/factories/shared-components/)):
 
 - **Questions (`research`)**: Bounded informational questions ("how does X
   work?", "do we support Y?") go to the researcher. It inspects your
@@ -57,25 +59,36 @@ paths defined in `factory.yaml` (see the
   If the question turns out to need a code change or tracked work, it escalates
   to `work`.
 - **Changes (`work`)**: Change requests, bug reports, tracked issues, and pull
-  request reviews go to the task worker, which moves them through four stages:
-  `triage`, `spec`, `implement`, and `review`. The blueprint pauses for human
-  input at three gates: `scoping` when requirements are unclear, `approval`
-  before implementing a spec, and `handoff` when a reviewed pull request is
-  ready for a human to merge. Requests can also enter directly at `spec`,
-  `implement`, or `review` when earlier stages are unnecessary, for example
-  when you label an existing pull request for review.
+  request reviews go to the task worker, which moves them through `triage`,
+  `spec`, `implement`, `security-check`, and `review`. The blueprint pauses for
+  human input at `scoping` when requirements are unclear, `approval` before
+  implementing a spec, and `handoff` when a reviewed pull request is ready for
+  a human to merge. Requests can also enter directly at `spec`, `implement`, or
+  `review` when earlier stages are unnecessary.
+
+Because the blueprint and workers use the `^1` version range, Warp syncs
+compatible prompt and stage updates automatically without manual edits.
 
 ## Workers
 
-- `foreman` (`gpt-6-1-sol-high`): The single user-facing contact for the
-  factory. Routes incoming requests, relays clarifying questions and approval
-  asks, hands off reviewed pull requests, and closes out completed work items.
-- `task-worker` (`gpt-6-1-sol-high`): Owns change requests across `triage`,
-  `spec`, `implement`, and `review`. Keeps the same conversation, branch, and
-  pull request across revisions and self-reviews before handoff.
-- `researcher` (`gpt-6-1-sol-low`): Answers bounded questions about your
-  repositories with file, commit, or link citations without modifying code,
-  issues, or threads.
+Each local `worker.md` file is a frontmatter-only overlay that inherits its
+prompt from `warp/core` and pins a model:
+
+- `foreman` (`warp/core/foreman@^1`, `gpt-6-1-sol-high`): The single
+  user-facing contact for the factory. Routes incoming requests, relays
+  clarifying questions and approval asks, hands off reviewed pull requests, and
+  closes out completed work items.
+- `task-worker` (`warp/core/task-worker@^1`, `gpt-6-1-sol-high`): Owns change
+  requests across `triage`, `spec`, `implement`, `security-check`, and `review`.
+  Keeps the same conversation, branch, and pull request across revisions.
+- `researcher` (`warp/core/researcher@^1`, `gpt-6-1-sol-low`): Answers bounded
+  questions about your repositories with file, commit, or link citations without
+  modifying code, issues, or threads.
+
+Keeping local worker directories also lets the scorers under `scorers/` target
+`foreman` and `task-worker` directly. For a zero-local-worker setup that skips
+local `workers/` entirely, see
+[`examples/core-blueprint-minimal`](../core-blueprint-minimal).
 
 ## Triggers and integrations
 
@@ -130,9 +143,6 @@ for the shared setup procedure.
 4. Replace `your-linear-team` in `automations/Linear agent sessions/automation.md`
    with the exact name of a Linear team your Warp app can access (or remove the
    automation if you are not using Linear).
-5. If you change the set of integrations or code forges, update the
-   `## Selected integration skills` section at the bottom of each worker prompt
-   under `workers/*/worker.md` to match.
-6. Replace `dockerImage` in `runners/linux-standard.yaml` with an image that
+5. Replace `dockerImage` in `runners/linux-standard.yaml` with an image that
    carries your repository's toolchain, and adjust worker or scorer models for
    your workload.

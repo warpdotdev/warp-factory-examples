@@ -3,11 +3,14 @@
 ## Ground rules for examples
 
 - Each example is a complete, independently registerable factory root: one
-  `factory.yaml`, at least one worker under `workers/` (or legacy `agents/`),
-  and exactly one `FOREMAN` (`workerRole: FOREMAN`, or legacy
+  `factory.yaml`, and either a shared blueprint (`blueprint.extends: warp/core@^1`,
+  which may omit local `workers/` when hosted workers suffice) or local workers
+  under `workers/` (or legacy `agents/`) with exactly one `FOREMAN`
+  (`workerRole: FOREMAN`, `extends: warp/core/foreman@^1`, or legacy
   `agentType: FOREMAN` / `MAIN`). Do not combine `workers/` and `agents/` in
   the same factory. Examples that define multi-stage routing or human gates
-  declare an inline `blueprint` in `factory.yaml`. For exact `v1alpha1` fields,
+  either extend a published shared blueprint or declare an inline `blueprint`
+  in `factory.yaml`. For exact `v1alpha1` fields,
   see the [Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/).
   For the portable specification behind the format (`v1alpha1` examples are not
   directly interchangeable with `0.1` documents), see the
@@ -51,6 +54,9 @@
     `blueprints` for individual definitions once context is clear.
   - **Factory Workers** is the feature name; use lowercase `worker` or
     `workers` when describing files under `workers/` and `workerDefaults`.
+  - **Factory Components** is the capitalized product name and takes plural
+    agreement ("Factory Components give," "are," "provide"); see
+    [Using Factory Components](https://docs.warp.dev/factories/shared-components/).
   - Files copied verbatim from elsewhere are exempt; see below.
 <!-- terminology-allow-end -->
 
@@ -72,7 +78,9 @@ feature-list lead terms that are not agent names or field labels.
 Validate every example:
 
 ```bash
-for ex in examples/*/; do python3 scripts/validate_factory_files.py "$ex" || break; done
+status=0
+for ex in examples/*/; do python3 scripts/validate_factory_files.py "$ex" || status=1; done
+test "$status" -eq 0
 ```
 
 Check the repository conventions:
@@ -91,10 +99,6 @@ must name a banned term can fence itself off with
 CI runs both checks on every PR. CI also fails when the server's schema
 version moves past `v1alpha1`; that means the examples need a version-bump
 PR, not a workaround.
-
-If you change [`examples/warp-default-blueprint`](examples/warp-default-blueprint),
-also run `scripts/verify_default_blueprint.py` to confirm the tree still
-matches the product's default blueprint seeds.
 
 `scripts/validate_factory_files.py` is a copy of the validator bundled with
 Warp's `factory-files` skill. Update it by re-copying it from a current

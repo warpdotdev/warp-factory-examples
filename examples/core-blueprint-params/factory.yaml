@@ -1,0 +1,30 @@
+schemaVersion: v1alpha1
+name: core-blueprint-params
+description: >-
+  Extends warp/core@^1 with stage parameters and paired foreman and task-worker
+  policy parameters through thin local worker overlays.
+alias: Core Tuned
+repositories:
+  - owner: acme
+    name: api-service
+workerDefaults:
+  model: auto
+  runner: linux-standard
+blueprint:
+  extends: warp/core@^1
+  workers:
+    warp/core/foreman: foreman
+    warp/core/task-worker: task-worker
+  params:
+    triage:
+      issue_tracking: always
+      bug_reproduction: always
+      visual_verification: opt_in
+    spec:
+      visual_verification: opt_in
+    implement:
+      visual_verification: opt_in
+      verification_instructions:
+        text: Run `npm test` and `npm run lint` before delivering a pull request.
+    review:
+      visual_verification: opt_in

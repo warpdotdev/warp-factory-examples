@@ -1,9 +1,9 @@
 schemaVersion: v1alpha1
 name: github-assigned-issue
 description: >-
-  Assigning a labeled GitHub issue to the factory starts one scoped
-  implementation work item. The factory delivers a pull request for human
-  review.
+  Extends warp/core@^1 for assignment-based GitHub intake. Assigning a labeled
+  GitHub issue to the factory starts the core workflow and delivers a pull
+  request for human review.
 alias: Acme
 repositories:
   - owner: acme
@@ -11,3 +11,5 @@ repositories:
 workerDefaults:
   model: auto
   runner: linux-small
+blueprint:
+  extends: warp/core@^1
