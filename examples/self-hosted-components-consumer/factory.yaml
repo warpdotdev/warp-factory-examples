@@ -1,0 +1,43 @@
+schemaVersion: v1alpha1
+name: payments-factory
+description: >-
+  Consumes self-hosted Factory Components across three shared-source imports
+  using branch tracking, explicit tag disambiguation, and commit SHA pinning,
+  with local @<alias>/<name> overrides and a named local worker extension.
+alias: Payments
+extends:
+  - platform/org-defaults
+  - security/strict-security
+repositories:
+  - owner: acme
+    name: payments-service
+  - owner: acme
+    name: factory-components
+  - owner: acme
+    name: security-components
+  - owner: acme
+    name: release-components
+workerDefaults:
+  model: gpt-6-1-sol-high
+  runner: platform/linux-build
+blueprint:
+  extends: platform/standard-sdlc
+  staffing:
+    implement: payments-implementer
+  params:
+    triage:
+      issue_tracking: required
+      triage_checklist:
+        text: Confirm the issue names the affected payments ledger endpoint and includes a reproduction or trace ID.
+    implement:
+      visual_verification: opt_in
+      verification_commands:
+        text: Run `go test ./...` and `golangci-lint run` before opening a draft pull request.
+    review:
+      review_focus:
+        text: Verify idempotency keys, currency rounding, and audit logging on every payment state transition.
+  gateOverrides:
+    review:
+      human-merge-decision:
+        prompt: Confirm payments ledger tests and idempotency checks pass, then merge or request follow-up changes.
+        outputs: Approved for merge, or requested changes for the implementer.

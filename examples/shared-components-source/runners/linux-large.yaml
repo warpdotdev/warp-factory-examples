@@ -1,0 +1,9 @@
+description: High-memory Linux runner for monorepos and heavy integration test suites.
+instanceShape:
+  vcpus: 8
+  memoryGb: 16
+platform:
+  os: linux
+  arch: x86_64
+  linux:
+    dockerImage: ubuntu:24.04

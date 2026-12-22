@@ -121,8 +121,8 @@ class ValidatorTest(unittest.TestCase):
             )
 
     def test_classify_workers_and_legacy_agents(self):
-        self.assertEqual(validator.classify("workers/foreman/worker.md"), ("worker", "foreman"))
-        self.assertEqual(validator.classify("workers/reviewer/agent.md"), ("worker", "reviewer"))
+        self.assertEqual(validator.classify("workers/foreman/worker.md"), ("agent", "foreman"))
+        self.assertEqual(validator.classify("workers/reviewer/agent.md"), ("agent", "reviewer"))
         self.assertEqual(
             validator.classify("workers/reviewer/skills/shared.yaml"),
             ("skill_reference", "reviewer"),
@@ -182,6 +182,34 @@ class ValidatorTest(unittest.TestCase):
                 "files": [{"path": "factory.yaml", "content": "not locally parsed\n"}],
             })
 
+
+    def test_classify_imports_routers_and_namespaced_overrides(self):
+        self.assertEqual(
+            validator.classify("imports/platform.yaml"), ("import", "platform")
+        )
+        self.assertEqual(
+            validator.classify("routers/by-task.yaml"), ("router", "by-task")
+        )
+        self.assertEqual(
+            validator.classify("routers/@platform/by-task.yaml"),
+            ("router", "@platform/by-task"),
+        )
+        self.assertEqual(
+            validator.classify("workers/@platform/reviewer/worker.md"),
+            ("agent", "@platform/reviewer"),
+        )
+        self.assertEqual(
+            validator.classify("runners/@platform/linux-build.yaml"),
+            ("runner", "@platform/linux-build"),
+        )
+        self.assertEqual(
+            validator.classify("automations/@platform/review-opened-pr/automation.md"),
+            ("automation", "@platform/review-opened-pr"),
+        )
+        self.assertEqual(
+            validator.classify("scorers/@security/tests-run/scorer.md"),
+            ("scorer", "@security/tests-run"),
+        )
 
 if __name__ == "__main__":
     unittest.main()

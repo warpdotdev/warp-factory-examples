@@ -1,0 +1,4 @@
+extends: platform/linux-build
+instanceShape:
+  vcpus: 8
+  memoryGb: 16
