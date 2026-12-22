@@ -1,7 +1,0 @@
-type: prompt
-default: gpt-6-1-sol-high
-routing:
-  - description: Lightweight triage, status updates, and formatting checks
-    model: claude-4-5-haiku
-  - description: Complex architecture, security review, or multi-file debugging
-    model: gpt-5-6-luna-xhigh

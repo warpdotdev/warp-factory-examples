@@ -26,21 +26,10 @@ jobs:
             exit 1
           fi
 
-      - name: Validate every factory example against the server parser
+      - name: Validate every example against the server parser
         run: |
-          prod_has_imports=$(curl -sf "https://app.warp.dev/api/v1/factory-files/schemas/$PINNED_SCHEMA_VERSION" | python3 -c 'import json,sys; d=json.load(sys.stdin).get("documents",{}); print("yes" if "import.schema.json" in d else "no")')
-          echo "app.warp.dev advertises import.schema.json: $prod_has_imports"
-
           status=0
           for ex in examples/*/; do
-            if [ -f "${ex}warp-factory-component-exports.yaml" ] && [ ! -f "${ex}factory.yaml" ]; then
-              echo "Skipping factory.yaml server validation for shared-source package $ex (validated by check_conventions.py)."
-              continue
-            fi
-            if [ -d "${ex}imports" ] && [ "$prod_has_imports" != "yes" ]; then
-              echo "::notice::$ex uses imports/<alias>.yaml, which app.warp.dev does not yet advertise in $PINNED_SCHEMA_VERSION; deferring production server-parser check until rollout (structural checks still run in check_conventions.py)."
-              continue
-            fi
             echo "::group::$ex"
             python3 scripts/validate_factory_files.py "$ex" && code=0 || code=$?
             if [ "$code" -eq 2 ]; then
@@ -61,10 +50,7 @@ jobs:
           done
           exit $status
 
-      - name: Install helper script dependencies
-        run: python3 -m pip install --quiet -r scripts/requirements.txt
-
-      - name: Check repository conventions and shared-source manifests
+      - name: Check repository conventions
         run: python3 scripts/check_conventions.py
 
       - name: Unit tests for the helper scripts

@@ -444,7 +444,7 @@ class CheckConventionsTest(unittest.TestCase):
             root = Path(tmp)
             write_clean_example(root)
             (root / "README.md").write_text(
-                "Factory Components give you reusable workflows via Factory MCP.\n"
+                "Factory Components give you reusable workflows.\n"
             )
             result = run_checker(root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -455,124 +455,6 @@ class CheckConventionsTest(unittest.TestCase):
             result = run_checker(root)
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("README.md:1", result.stdout)
-
-    def test_imported_runner_reference_checks_declared_import_alias(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            example = write_clean_workers_example(root)
-            (example / "imports").mkdir()
-            (example / "imports" / "platform.yaml").write_text(
-                "source: github.com:acme/factory-components@main\nrunners:\n  include: [linux-build]\n"
-            )
-            (example / "factory.yaml").write_text(
-                FACTORY.replace("agentDefaults:", "workerDefaults:")
-                + "  runner: platform/linux-build\n"
-            )
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-
-            (example / "factory.yaml").write_text(
-                FACTORY.replace("agentDefaults:", "workerDefaults:")
-                + "  runner: missing/linux-build\n"
-            )
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("undeclared import alias 'missing'", result.stdout)
-
-    def test_shared_source_directory_recognized_and_checked(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            write_clean_example(root)
-            source = root / "examples" / "shared-components-source"
-            source.mkdir(parents=True)
-            (source / "warp-factory-component-exports.yaml").write_text(
-                "schemaVersion: v1alpha1\ndisplayName: Acme Components\n"
-            )
-            (source / "README.md").write_text("# Shared components source\n")
-            (root / "README.md").write_text(
-                "See examples/shared-components-source for shared components.\n"
-            )
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-
-            (source / "factory.yaml").write_text("schemaVersion: v1alpha1\n")
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("must not contain both", result.stdout)
-
-    def test_shared_source_manifest_catches_invalid_export_and_forbidden_settings(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            write_clean_example(root)
-            source = root / "examples" / "shared-components-source"
-            (source / "settings").mkdir(parents=True)
-            (source / "README.md").write_text("# Shared components source\n")
-            (source / "settings" / "org-defaults.yaml").write_text(
-                "workerDefaults:\n  model: auto\n"
-            )
-            (source / "warp-factory-component-exports.yaml").write_text(
-                "schemaVersion: v1alpha1\n"
-                "bundles:\n"
-                "  base:\n"
-                "    settings:\n"
-                "      - missing-settings\n"
-            )
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("exports missing settings member 'missing-settings'", result.stdout)
-
-            (source / "warp-factory-component-exports.yaml").write_text(
-                "schemaVersion: v1alpha1\n"
-                "bundles:\n"
-                "  base:\n"
-                "    settings:\n"
-                "      - org-defaults\n"
-            )
-            (source / "settings" / "org-defaults.yaml").write_text(
-                "name: forbidden-factory-name\nworkerDefaults:\n  model: auto\n"
-            )
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("shared settings block cannot set 'name'", result.stdout)
-
-    def test_shared_source_and_import_reject_invalid_yaml_shapes(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            example = write_clean_workers_example(root)
-            source = root / "examples" / "shared-components-source"
-            (source / "settings").mkdir(parents=True)
-            (source / "README.md").write_text("# Shared components source\n")
-            (source / "settings" / "org-defaults.yaml").write_text(
-                "workerDefaults:\n  model: auto\n"
-            )
-
-            # 1. bundles: invalid (non-mapping bundles)
-            (source / "warp-factory-component-exports.yaml").write_text(
-                "schemaVersion: v1alpha1\nbundles: invalid\n"
-            )
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("'bundles' must be a mapping", result.stdout)
-
-            # 2. scalar bundle member field instead of list
-            (source / "warp-factory-component-exports.yaml").write_text(
-                "schemaVersion: v1alpha1\nbundles:\n  base:\n    settings: org-defaults\n"
-            )
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("must be a non-empty list of strings", result.stdout)
-
-            # Fix shared source so only import shape failure is tested next
-            (source / "warp-factory-component-exports.yaml").write_text(
-                "schemaVersion: v1alpha1\nbundles:\n  base:\n    settings: [org-defaults]\n"
-            )
-
-            # 3. source: with null value in imports/<alias>.yaml
-            (example / "imports").mkdir()
-            (example / "imports" / "platform.yaml").write_text("source:\n")
-            result = run_checker(root)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("'source' must be a non-empty string or mapping", result.stdout)
 
 if __name__ == "__main__":
     unittest.main()

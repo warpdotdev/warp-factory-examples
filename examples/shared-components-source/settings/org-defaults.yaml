@@ -1,6 +1,0 @@
-workerDefaults:
-  model: auto
-  runner: linux-build
-scorerDefaults:
-  model: gpt-5-6-luna-xhigh
-credentialStrategy: EXECUTOR
