@@ -449,11 +449,33 @@ def check_structure(root: Path, problems: list[str]) -> None:
             else set()
         )
 
-        imported_aliases = (
-            {p.stem for p in (example / "imports").glob("*.yaml")}
-            if (example / "imports").is_dir()
-            else set()
-        )
+        imported_aliases: set[str] = set()
+        if (example / "imports").is_dir():
+            for imp_file in sorted((example / "imports").glob("*.yaml")):
+                alias = imp_file.stem
+                if alias in ("warp", "team"):
+                    problems.append(
+                        f"{imp_file.relative_to(root)}: import alias {alias!r} is reserved"
+                    )
+                else:
+                    imported_aliases.add(alias)
+                imp_text = imp_file.read_text()
+                if not re.search(r"^source:\s*", imp_text, re.M):
+                    problems.append(
+                        f"{imp_file.relative_to(root)}: import file must declare required field 'source'"
+                    )
+            for subdir in ("workers", "runners", "automations", "scorers", "routers"):
+                sub_path = example / subdir
+                if not sub_path.is_dir():
+                    continue
+                for entry in sorted(sub_path.iterdir()):
+                    if entry.name.startswith("@"):
+                        ref_alias = entry.name[1:]
+                        if ref_alias not in imported_aliases:
+                            problems.append(
+                                f"{entry.relative_to(root)}: override directory '@{ref_alias}' references "
+                                f"undeclared import alias {ref_alias!r}"
+                            )
 
         # runner: references resolve to a local runner or a declared imports/<alias>.yaml.
         for path in list(example.rglob("*.yaml")) + list(example.rglob("*.md")):

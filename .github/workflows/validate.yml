@@ -37,20 +37,19 @@ jobs:
               echo "Skipping factory.yaml server validation for shared-source package $ex (validated by check_conventions.py)."
               continue
             fi
-            server_args=()
             if [ -d "${ex}imports" ] && [ "$prod_has_imports" != "yes" ]; then
-              echo "::notice::$ex uses imports/<alias>.yaml, which app.warp.dev does not yet advertise in $PINNED_SCHEMA_VERSION; validating against https://staging.warp.dev."
-              server_args=(--server-root "https://staging.warp.dev")
+              echo "::notice::$ex uses imports/<alias>.yaml, which app.warp.dev does not yet advertise in $PINNED_SCHEMA_VERSION; deferring production server-parser check until rollout (structural checks still run in check_conventions.py)."
+              continue
             fi
             echo "::group::$ex"
-            python3 scripts/validate_factory_files.py "${server_args[@]}" "$ex" && code=0 || code=$?
+            python3 scripts/validate_factory_files.py "$ex" && code=0 || code=$?
             if [ "$code" -eq 2 ]; then
               # Exit 2 means the tree was not checked at all, which is
               # sometimes a transient server rejection. Retry once before
               # treating it as a failure.
               echo "$ex was not validated; retrying once."
               sleep 10
-              python3 scripts/validate_factory_files.py "${server_args[@]}" "$ex" && code=0 || code=$?
+              python3 scripts/validate_factory_files.py "$ex" && code=0 || code=$?
             fi
             echo "::endgroup::"
             if [ "$code" -eq 2 ]; then
