@@ -76,16 +76,30 @@ Copy the entire `self-hosted-components-consumer` directory into your own
 repository before making these changes. See
 [Use an example](../../README.md#use-an-example) for the shared setup procedure.
 
-1. Publish a shared-source repository matching
-   [`examples/shared-components-source`](../shared-components-source) (or point
-   `imports/*.yaml` at your existing shared-source repositories).
+1. Provision the three shared-source locations referenced by `imports/*.yaml`
+   (or repoint all three import files to one shared-source repository you
+   control based on
+   [`examples/shared-components-source`](../shared-components-source)):
+   - **`platform` (`imports/platform.yaml`)**: a shared-source directory at
+     subdirectory `platform/` on the `main` branch exporting the `org-baseline`
+     and `standard-review` bundles plus the `foreman`, `implementer`,
+     `reviewer`, and `code-review` components.
+   - **`security` (`imports/security.yaml`)**: a shared-source repository root
+     pinned to a real 40-character lowercase commit SHA exporting
+     `settings/strict-security.yaml` and `scorers/tests-run/scorer.md`.
+   - **`release` (`imports/release.yaml`)**: a shared-source repository root
+     tagged `v2.1.0` (`@tags/v2.1.0`) exporting `runners/linux-large.yaml`,
+     `automations/triage-labeled-issue/automation.md`, and
+     `skills/release-checklist/SKILL.md`.
 2. Replace `acme/payments-service`, `acme/factory-components`,
    `acme/security-components`, and `acme/release-components` in `factory.yaml`
-   and `imports/*.yaml` with your own repositories, paths, and commit SHA or
-   tag refs.
-3. Keep every shared-source repository listed under `repositories` in
-   `factory.yaml` so your connected GitHub, GitLab, or Azure DevOps integration
-   can read it.
+   and `imports/*.yaml` with your own repositories, subdirectory paths, commit
+   SHA, and tag refs.
+3. Grant your factory's connected GitHub, GitLab, or Azure DevOps integration
+   read access to every imported shared-source repository, and list each
+   shared-source repository under `repositories` in `factory.yaml` (listing a
+   repository in `factory.yaml` is required alongside integration access and
+   does not grant repository permissions on its own).
 4. Set `alias` in `factory.yaml` to your factory's display handle.
 
 See [Using Factory Components](https://docs.warp.dev/factories/shared-components/)

@@ -16,10 +16,14 @@ uses `FOREMAN` and `managedSecret`/`workerEnvironment` where Open Factory Spec
 and valid values, see the
 [Warp Factories definition reference](https://docs.warp.dev/factories/factory-as-code/).
 
-Each directory under `examples/` is a complete factory definition (or, for `examples/shared-components-source`, a complete shared-source repository with `warp-factory-component-exports.yaml`). Copy an
-example into your repository, follow [Use an example](#use-an-example), and
-test it on work from your codebase. For evaluating runs and comparing
-configurations, see
+Most directories under `examples/` are complete factory roots containing a
+`factory.yaml`; copy one into your repository, follow
+[Use an example](#use-an-example), and test it on work from your codebase.
+[`examples/shared-components-source`](examples/shared-components-source) is a
+shared-source package (`warp-factory-component-exports.yaml`, no
+`factory.yaml`); follow its
+[publish and consume instructions](examples/shared-components-source/README.md#customize-the-example)
+instead. For evaluating runs and comparing configurations, see
 [Measure and improve](https://docs.warp.dev/factories/measure-and-improve/).
 
 ## The examples
